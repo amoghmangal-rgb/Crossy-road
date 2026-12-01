@@ -1,2568 +1,2534 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ESCAPE DRIFT: POLICE PURSUIT</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,800&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0b1120;
-      font-family: 'Inter', sans-serif;
-    }
-    .font-racing {
-      font-family: 'Chakra Petch', sans-serif;
-    }
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #38bdf8;
-      border-radius: 999px;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.55), 0 0 40px rgba(59, 130, 246, 0.35); }
-      50% { box-shadow: 0 0 32px rgba(59, 130, 246, 0.75), 0 0 55px rgba(239, 68, 68, 0.55); }
-    }
-    .siren-glow {
-      animation: pulseGlow 1.6s infinite ease-in-out;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crossy Road: Neon & Voxel Overdrive (8K / 144FPS)</title>
+    <style>
+        /* ==========================================================================
+           1. CORE TYPOGRAPHY & RESET (Blocky Voxel Arcade Aesthetic)
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@700;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #1a1c2c;
+            font-family: 'Rubik', sans-serif;
+        }
+
+        /* ==========================================================================
+           2. FULLSCREEN CANVAS & RETINA/8K SUPERSAMPLING STAGE
+           ========================================================================== */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: auto;
+        }
+
+        /* ==========================================================================
+           3. CROSSY ROAD AUTHENTIC 3D-EXTRUDED BLOCKY UI OVERLAYS
+           ========================================================================== */
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(12px, 2.5vw, 28px);
+            z-index: 10;
+        }
+
+        .voxel-text {
+            font-family: 'Press Start 2P', monospace;
+            color: #ffffff;
+            text-shadow:
+                0 3px 0 #1e222d,
+                0 6px 0 rgba(0, 0, 0, 0.35),
+                -2px -2px 0 #1e222d,
+                2px -2px 0 #1e222d,
+                -2px 2px 0 #1e222d,
+                2px 2px 0 #1e222d;
+            letter-spacing: 1px;
+        }
+
+        .voxel-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(12px, 1.8vw, 18px);
+            color: #ffffff;
+            background: linear-gradient(180deg, #4cd137 0%, #44bd32 100%);
+            border: 4px solid #1e272e;
+            border-radius: 14px;
+            padding: clamp(12px, 2vh, 18px) clamp(18px, 3vw, 28px);
+            box-shadow:
+                0 6px 0 #2f8e22,
+                0 10px 18px rgba(0, 0, 0, 0.45);
+            transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.08s;
+            text-shadow: 0 2px 0 #1e272e;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .voxel-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.07);
+        }
+
+        .voxel-btn:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #2f8e22,
+                0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #00a8ff 0%, #0097e6 100%);
+            box-shadow: 0 6px 0 #006299, 0 10px 18px rgba(0, 0, 0, 0.45);
+        }
+        .btn-blue:active {
+            box-shadow: 0 2px 0 #006299, 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #fbc531 0%, #e1b12c 100%);
+            color: #2f3640;
+            text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+            box-shadow: 0 6px 0 #a88014, 0 10px 18px rgba(0, 0, 0, 0.45);
+        }
+        .btn-gold:active {
+            box-shadow: 0 2px 0 #a88014, 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-purple {
+            background: linear-gradient(180deg, #9c88ff 0%, #8c7ae6 100%);
+            box-shadow: 0 6px 0 #574b90, 0 10px 18px rgba(0, 0, 0, 0.45);
+        }
+        .btn-purple:active {
+            box-shadow: 0 2px 0 #574b90, 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #ff5252 0%, #ff3838 100%);
+            box-shadow: 0 6px 0 #b33939, 0 10px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ==========================================================================
+           4. TOP HUD (SCORE, BEST, COINS, FPS/8K QUALITY, PAUSE)
+           ========================================================================== */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .score-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #hud-score {
+            font-size: clamp(32px, 5.5vw, 56px);
+            color: #ffffff;
+        }
+
+        #hud-best {
+            font-size: clamp(12px, 1.6vw, 18px);
+            color: #fbc531;
+        }
+
+        #hud-weather-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 5px 10px;
+            background: rgba(20, 24, 38, 0.72);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            color: #7bed9f;
+            margin-top: 4px;
+            width: fit-content;
+        }
+
+        .hud-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .hud-right-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coin-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(20, 24, 38, 0.78);
+            border: 3px solid #1e272e;
+            border-radius: 14px;
+            padding: 8px 16px;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        .coin-icon {
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 35% 35%, #fff200, #fbc531 60%, #e1b12c);
+            border: 3px solid #8c6d1f;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #8c6d1f;
+            font-size: 14px;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2);
+        }
+
+        #hud-coins {
+            font-size: clamp(16px, 2.2vw, 24px);
+            color: #fbc531;
+        }
+
+        .icon-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            width: 48px;
+            height: 48px;
+            background: #ffffff;
+            border: 4px solid #1e272e;
+            border-radius: 14px;
+            box-shadow: 0 5px 0 #95afc0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: #1e272e;
+            transition: transform 0.08s;
+        }
+
+        .icon-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #95afc0;
+        }
+
+        .perf-pill {
+            pointer-events: auto;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            background: rgba(15, 18, 30, 0.85);
+            color: #00f2fe;
+            border: 2px solid #00f2fe;
+            border-radius: 10px;
+            padding: 6px 10px;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.35);
+        }
+
+        /* ==========================================================================
+           5. TWIST HUD: FEVER COMBO BAR, SUPER-DASH & ACTIVE POWERUPS
+           ========================================================================== */
+        .hud-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .powerup-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .powerup-badge {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 3px solid #1e272e;
+            color: #fff;
+            background: rgba(25, 30, 48, 0.9);
+            box-shadow: 0 4px 0 #1e272e;
+            animation: pulseBadge 0.6s infinite alternate;
+        }
+
+        @keyframes pulseBadge {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        .dash-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(20, 24, 38, 0.82);
+            border: 3px solid #1e272e;
+            border-radius: 16px;
+            padding: 8px 14px;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .dash-bar-bg {
+            width: clamp(130px, 24vw, 220px);
+            height: 18px;
+            background: #2f3640;
+            border-radius: 9px;
+            border: 2px solid #1e272e;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .dash-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00a8ff, #9c88ff, #ff3838);
+            transition: width 0.12s ease-out;
+        }
+
+        .dash-bar-fill.ready {
+            background: linear-gradient(90deg, #fbc531, #ff9ff3, #00f2fe);
+            animation: rainbowSlide 0.8s linear infinite;
+        }
+
+        @keyframes rainbowSlide {
+            0% { filter: hue-rotate(0deg) brightness(1.1); }
+            100% { filter: hue-rotate(360deg) brightness(1.3); }
+        }
+
+        #dash-trigger-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 3px solid #1e272e;
+            background: #576574;
+            color: #c8d6e5;
+            transition: all 0.15s;
+        }
+
+        #dash-trigger-btn.ready {
+            background: linear-gradient(180deg, #ff9f43 0%, #ee5253 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 0 #833471, 0 0 15px rgba(255, 159, 67, 0.8);
+            animation: pulseBadge 0.45s infinite alternate;
+        }
+
+        /* ==========================================================================
+           6. ENGAGING START SCREEN, CHARACTER CAROUSEL & GACHA PRIZE MACHINE
+           ========================================================================== */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(18px, 4vh, 36px) 20px;
+            z-index: 20;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .title-header {
+            text-align: center;
+            margin-top: clamp(24px, 6vh, 60px);
+            animation: floatTitle 2.2s ease-in-out infinite;
+        }
+
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px) rotate(-1deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+
+        .game-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(34px, 7vw, 72px);
+            line-height: 1.15;
+            color: #ffffff;
+            text-shadow:
+                0 6px 0 #2f3640,
+                0 12px 0 #1e272e,
+                0 18px 25px rgba(0, 0, 0, 0.55);
+        }
+
+        .game-subtitle {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: linear-gradient(90deg, #ff3838, #ff9f1a, #32ff7e, #18dcff, #7d5fff);
+            color: #1e272e;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(10px, 1.5vw, 15px);
+            border: 3px solid #1e272e;
+            border-radius: 10px;
+            box-shadow: 0 5px 0 #1e272e;
+        }
+
+        .tap-prompt {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(14px, 2.2vw, 22px);
+            color: #fff200;
+            text-shadow: 0 4px 0 #1e272e, 0 0 15px rgba(255, 242, 0, 0.7);
+            animation: blinkTap 0.9s ease-in-out infinite alternate;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        @keyframes blinkTap {
+            from { transform: scale(0.96); opacity: 0.85; }
+            to { transform: scale(1.05); opacity: 1; }
+        }
+
+        .start-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: clamp(10px, 3vh, 24px);
+        }
+
+        /* Modal Cards (Character Select, Prize Machine, Game Over, Pause) */
+        .card-panel {
+            pointer-events: auto;
+            background: rgba(24, 28, 44, 0.94);
+            border: 5px solid #1e272e;
+            border-radius: 24px;
+            padding: clamp(20px, 3.5vw, 34px);
+            width: min(92vw, 520px);
+            box-shadow:
+                0 12px 0 #111420,
+                0 24px 48px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            margin: auto;
+        }
+
+        .carousel-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .char-preview-box {
+            flex: 1;
+            background: linear-gradient(180deg, #2c3a47 0%, #1e272e 100%);
+            border: 4px solid #485460;
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .char-perk {
+            font-size: 13px;
+            color: #7bed9f;
+            background: rgba(123, 237, 159, 0.12);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(123, 237, 159, 0.35);
+        }
+
+        /* Gacha Prize Capsule Machine */
+        .gacha-machine {
+            width: 190px;
+            height: 210px;
+            background: linear-gradient(180deg, #ff5252 0%, #b33939 100%);
+            border: 5px solid #1e272e;
+            border-radius: 26px 26px 16px 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            box-shadow: inset -8px 0 0 rgba(0,0,0,0.2), 0 8px 0 #1e272e;
+        }
+
+        .gacha-globe {
+            width: 136px;
+            height: 112px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(116, 185, 255, 0.45));
+            border: 4px solid #1e272e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gacha-capsule {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 3px solid #1e272e;
+            background: linear-gradient(180deg, #fbc531 50%, #ffffff 50%);
+            animation: bounceCapsule 1s infinite alternate;
+        }
+
+        @keyframes bounceCapsule {
+            from { transform: translateY(-6px) rotate(-12deg); }
+            to { transform: translateY(8px) rotate(12deg); }
+        }
+
+        .gacha-shake {
+            animation: shakeMachine 0.45s ease-in-out;
+        }
+
+        @keyframes shakeMachine {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-7deg) scale(1.04); }
+            50% { transform: rotate(7deg) scale(1.06); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .stat-box {
+            background: #1e272e;
+            border: 3px solid #485460;
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .stat-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #a4b0be;
+            margin-bottom: 6px;
+        }
+
+        .stat-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        /* Mobile D-Pad / Swipe Hint */
+        .controls-hint {
+            font-size: 12px;
+            color: #d2dae2;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+    </style>
 </head>
-<body class="relative text-white">
+<body>
 
-  <!-- MAIN GAME CANVAS -->
-  <canvas id="gameCanvas"></canvas>
+<div id="game-container">
+    <!-- Main 8K / 144FPS Supersampled Voxel Canvas -->
+    <canvas id="gameCanvas"></canvas>
 
-  <!-- IN-GAME HUD OVERLAY -->
-  <div id="hudOverlay" class="hidden pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-3 sm:p-5">
-    <!-- TOP HUD ROW -->
-    <div class="flex flex-wrap items-start justify-between gap-2">
-      <!-- Left: Pause + Survival Timer + Active Cops -->
-      <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
-        <button id="pauseBtn" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-900/85 border-2 border-slate-500/60 hover:border-sky-400 active:scale-95 flex items-center justify-center shadow-lg backdrop-blur-md transition cursor-pointer" title="Pause">
-          <svg id="pauseIcon" class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-          </svg>
-        </button>
-
-        <div class="flex flex-col gap-1.5">
-          <!-- Survival Timer -->
-          <div class="px-3.5 py-1 rounded-full bg-slate-900/85 border-2 border-slate-600/70 backdrop-blur-md flex items-center gap-2 shadow-md">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Time</span>
-            <span id="hudTime" class="font-racing font-extrabold text-base sm:text-lg text-white">0s</span>
-          </div>
-          <!-- Active Cops & Evaded Count -->
-          <div class="flex items-center gap-1.5">
-            <div class="px-3 py-0.5 rounded-full bg-slate-900/85 border border-red-500/50 backdrop-blur-md flex items-center gap-1.5 shadow">
-              <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-              <span class="text-[11px] font-bold text-slate-300">COPS:</span>
-              <span id="hudCops" class="font-racing font-bold text-sm text-red-400">1</span>
+    <!-- ======================================================================
+         IN-GAME HUD LAYER (Exact Crossy Road Layout + Twist Gauges)
+         ====================================================================== -->
+    <div class="ui-layer" id="hud-layer">
+        <div class="hud-top">
+            <div class="score-panel">
+                <div id="hud-score" class="voxel-text">0</div>
+                <div id="hud-best" class="voxel-text">TOP 0</div>
+                <div id="hud-weather-badge" class="voxel-text">☀ SUNNY DAY</div>
             </div>
-            <div class="px-3 py-0.5 rounded-full bg-slate-900/85 border border-amber-500/50 backdrop-blur-md flex items-center gap-1.5 shadow">
-              <span class="text-[11px] font-bold text-slate-300">EVADED:</span>
-              <span id="hudWrecked" class="font-racing font-bold text-sm text-amber-400">0</span>
+
+            <div class="hud-right">
+                <div class="hud-right-row">
+                    <div class="coin-pill">
+                        <div class="coin-icon">C</div>
+                        <div id="hud-coins" class="voxel-text">100</div>
+                    </div>
+                    <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+                    <button id="btn-pause" class="icon-btn" title="Pause Game">❚❚</button>
+                </div>
+                <button id="btn-quality" class="perf-pill" title="Cycle Supersampling Resolution & FPS">
+                    8K ULTRA • 144 FPS
+                </button>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Center: Next Wave Escalation Timer & FPS/Resolution Pill -->
-      <div class="hidden md:flex flex-col items-center">
-        <div class="px-4 py-1.5 rounded-2xl bg-slate-900/85 border border-slate-600/70 backdrop-blur-md shadow-lg flex items-center gap-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Backup Wave</span>
-          <span id="hudWaveNum" class="px-2 py-0.5 rounded-md bg-red-600 text-xs font-black">LVL 1</span>
-          <span id="hudWaveTimer" class="font-racing font-extrabold text-amber-400 text-base">30.0s</span>
-        </div>
-        <div class="mt-1.5 pointer-events-auto flex items-center gap-2 px-3 py-0.5 rounded-full bg-slate-950/85 border border-sky-500/40 backdrop-blur-md shadow text-[10px] font-black tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="hudFps" class="text-emerald-400 font-racing">144 FPS</span>
-          <span class="text-slate-600">|</span>
-          <button id="resModeBtn" class="text-sky-300 hover:text-white transition cursor-pointer" title="Toggle Smooth Native HD / 8K Supersampling">
-            SMOOTH HD • <span id="hudResLabel">NATIVE</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Right: Cash + 5-Hit Armor Pips + Audio Toggle -->
-      <div class="flex flex-col items-end gap-1.5">
-        <div class="flex items-center gap-2">
-          <button id="muteBtn" class="pointer-events-auto w-10 h-10 rounded-full bg-slate-900/85 border border-slate-600/70 hover:border-sky-400 flex items-center justify-center backdrop-blur-md shadow transition cursor-pointer" title="Toggle Sound">
-            <svg id="soundOnIcon" class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-            </svg>
-            <svg id="soundOffIcon" class="hidden w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-            </svg>
-          </button>
-
-          <div class="px-4 py-1.5 rounded-full bg-slate-900/90 border-2 border-emerald-500/60 backdrop-blur-md flex items-center gap-2 shadow-lg">
-            <span id="hudCash" class="font-racing font-extrabold text-base sm:text-lg text-emerald-400">$250</span>
-            <span class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-xs font-black text-emerald-300">$</span>
-          </div>
         </div>
 
-        <!-- Hull Integrity / 5-Hit Armor Pips -->
-        <div class="flex items-center gap-2 bg-slate-900/85 px-3 py-1.5 rounded-full border border-slate-700/80 backdrop-blur-md shadow">
-          <span class="text-[11px] font-black tracking-wider text-slate-300 uppercase">HITS: <span id="hudHitsText" class="text-amber-400">0 / 5</span></span>
-          <div id="hudHitPips" class="flex items-center gap-1">
-            <span class="w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150"></span>
-            <span class="w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150"></span>
-            <span class="w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150"></span>
-            <span class="w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150"></span>
-            <span class="w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150"></span>
-          </div>
-        </div>
+        <div class="hud-bottom" id="gameplay-bottom-hud">
+            <div class="powerup-row" id="active-powerups"></div>
 
-        <!-- Mobile Wave Pill -->
-        <div class="md:hidden px-2.5 py-0.5 rounded-full bg-slate-900/85 border border-slate-700 text-[11px] font-bold text-amber-300">
-          WAVE <span id="hudWaveNumMobile">1</span> • <span id="hudWaveTimerMobile">30s</span>
+            <div class="dash-container">
+                <span class="voxel-text" style="font-size: 10px; color: #ff9ff3;" id="combo-label">x1 FEVER</span>
+                <div class="dash-bar-bg">
+                    <div class="dash-bar-fill" id="dash-bar-fill"></div>
+                </div>
+                <button id="dash-trigger-btn">DASH [SPACE]</button>
+            </div>
         </div>
-      </div>
     </div>
 
-    <!-- CENTER DYNAMIC BANNER -->
-    <div id="centerBanner" class="pointer-events-none self-center transition-all duration-300 opacity-0 transform -translate-y-4">
-      <div id="bannerPill" class="px-6 py-2 rounded-2xl bg-red-600/90 border-2 border-white/80 shadow-2xl text-center backdrop-blur-md">
-        <div id="bannerTitle" class="font-racing italic font-extrabold text-xl sm:text-2xl tracking-wider text-white uppercase">REINFORCEMENTS INBOUND!</div>
-        <div id="bannerSub" class="text-xs font-bold text-amber-200 uppercase tracking-widest">+2 POLICE INTERCEPTORS</div>
-      </div>
+    <!-- ======================================================================
+         1. ENGAGING START / TITLE OVERLAY (Live Animated Voxel Background)
+         ====================================================================== -->
+    <div class="modal-overlay" id="screen-start">
+        <div class="title-header">
+            <div class="game-logo">CROSSY<br>ROAD</div>
+            <div class="game-subtitle">NEON & VOXEL OVERDRIVE</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; pointer-events: auto;">
+            <div class="tap-prompt" id="start-tap-zone" style="cursor: pointer; padding: 14px 28px;">
+                ▶ TAP OR PRESS SPACE TO PLAY ◀
+            </div>
+            <div class="start-actions">
+                <button class="voxel-btn" id="btn-play-main">PLAY</button>
+                <button class="voxel-btn btn-blue" id="btn-open-chars">CHARACTERS</button>
+                <button class="voxel-btn btn-gold" id="btn-open-gacha">PRIZE MACHINE</button>
+            </div>
+            <div class="controls-hint">
+                WASD / Arrows / Tap to Hop • Swipe to Strafe • Space / Double-Tap for SUPER-DASH
+            </div>
+        </div>
     </div>
 
-    <!-- BOTTOM TOUCH & KEYBOARD CONTROLS -->
-    <div class="flex items-end justify-between pb-2 sm:pb-4">
-      <button id="touchLeft" class="pointer-events-auto w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-900/55 active:bg-sky-500/50 border-2 border-white/25 backdrop-blur-sm flex flex-col items-center justify-center shadow-xl transition cursor-pointer">
-        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-        </svg>
-        <span class="text-[10px] font-black tracking-widest text-slate-300">DRIFT L [A]</span>
-      </button>
+    <!-- ======================================================================
+         2. CHARACTER SELECT CAROUSEL MODAL
+         ====================================================================== -->
+    <div class="modal-overlay hidden" id="screen-chars">
+        <div class="card-panel">
+            <div class="voxel-text" style="font-size: 20px; color: #00a8ff;">SELECT HERO</div>
 
-      <div class="hidden sm:flex px-4 py-1.5 rounded-full bg-slate-900/65 border border-white/15 backdrop-blur-sm text-xs font-semibold text-slate-300 gap-4">
-        <span><strong class="text-sky-400">[A / D]</strong> Drift Steer</span>
-        <span>•</span>
-        <span><strong class="text-amber-400">Ramps</strong> Fly & Evade</span>
-        <span>•</span>
-        <span><strong class="text-emerald-400">Sharp Drifts</strong> Juke Cops!</span>
-      </div>
+            <div class="carousel-row">
+                <button class="icon-btn" id="char-prev">◀</button>
+                <div class="char-preview-box">
+                    <canvas id="charPreviewCanvas" width="140" height="140" style="width:110px; height:110px;"></canvas>
+                    <div id="char-name" class="voxel-text" style="font-size: 16px;">CLASSIC CHICKEN</div>
+                    <div id="char-perk" class="char-perk">Balanced Hopper • Classic Cluck</div>
+                    <div id="char-status" class="voxel-text" style="font-size: 11px; color: #fbc531;">UNLOCKED</div>
+                </div>
+                <button class="icon-btn" id="char-next">▶</button>
+            </div>
 
-      <button id="touchRight" class="pointer-events-auto w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-900/55 active:bg-sky-500/50 border-2 border-white/25 backdrop-blur-sm flex flex-col items-center justify-center shadow-xl transition cursor-pointer">
-        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-        </svg>
-        <span class="text-[10px] font-black tracking-widest text-slate-300">DRIFT R [D]</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- START SCREEN OVERLAY -->
-  <div id="startScreen" class="fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-8 bg-gradient-to-b from-slate-950/75 via-slate-900/45 to-slate-950/85 backdrop-blur-[2px]">
-    <!-- Top Bar: Cash & High Score -->
-    <div class="flex items-center justify-between max-w-6xl w-full mx-auto">
-      <div class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-slate-700/80 backdrop-blur-md flex items-center gap-3 shadow-xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Best Escape</span>
-        <span id="menuBestTime" class="font-racing font-extrabold text-lg text-sky-400">0s</span>
-      </div>
-
-      <div class="px-5 py-2 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/60 backdrop-blur-md flex items-center gap-2.5 shadow-xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Bank</span>
-        <span id="menuCash" class="font-racing font-extrabold text-xl text-emerald-400">$250</span>
-      </div>
+            <div style="display: flex; gap: 12px; width: 100%; justify-content: center;">
+                <button class="voxel-btn" id="char-select-confirm">EQUIP & PLAY</button>
+                <button class="voxel-btn btn-red" id="char-close">BACK</button>
+            </div>
+        </div>
     </div>
 
-    <!-- Center Hero Title & Active Vehicle Preview Card -->
-    <div class="flex flex-col items-center text-center my-auto max-w-2xl mx-auto px-2">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/25 border border-red-500/60 text-red-300 text-xs font-extrabold tracking-widest uppercase mb-3">
-        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-        High-Speed Arcade Pursuit
-      </div>
+    <!-- ======================================================================
+         3. GACHA PRIZE MACHINE MODAL (100 COINS PER CAPSULE)
+         ====================================================================== -->
+    <div class="modal-overlay hidden" id="screen-gacha">
+        <div class="card-panel">
+            <div class="voxel-text" style="font-size: 20px; color: #fbc531;">PRIZE MACHINE</div>
+            <div style="font-size: 13px; color: #d2dae2;">Win rare voxel heroes with unique passive perks!</div>
 
-      <h1 class="font-racing italic font-extrabold text-5xl sm:text-7xl tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)] leading-none">
-        ESCAPE DRIFT
-      </h1>
-      <div class="font-racing italic font-extrabold text-2xl sm:text-4xl tracking-widest text-amber-400 drop-shadow-[0_4px_14px_rgba(245,158,11,0.45)] mt-1">
-        POLICE PURSUIT
-      </div>
+            <div class="gacha-machine" id="gacha-machine-box">
+                <div class="gacha-globe">
+                    <div class="gacha-capsule"></div>
+                </div>
+                <div style="width: 54px; height: 24px; background: #2f3640; border: 3px solid #1e272e; border-radius: 6px;"></div>
+            </div>
 
-      <!-- Selected Vehicle Badge -->
-      <div class="mt-6 px-5 py-3 rounded-2xl bg-slate-900/85 border border-slate-700/90 backdrop-blur-md shadow-2xl flex flex-wrap items-center justify-center gap-4">
-        <div class="flex items-center gap-2.5">
-          <span id="selectedCarSwatch" class="w-5 h-5 rounded-md border border-white/40 shadow"></span>
-          <div class="text-left">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Equipped Ride</div>
-            <div id="selectedCarName" class="font-racing font-bold text-base text-white">STREET INTERCEPTOR</div>
-          </div>
+            <div id="gacha-result-text" class="voxel-text" style="font-size: 12px; color: #7bed9f; min-height: 28px;">
+                INSERT 100 COINS TO SPIN!
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <button class="voxel-btn btn-gold" id="btn-spin-gacha">WIN PRIZE (100 C)</button>
+                <button class="voxel-btn btn-red" id="gacha-close">BACK</button>
+            </div>
         </div>
-        <div class="h-7 w-px bg-slate-700 hidden sm:block"></div>
-        <div class="flex gap-3 text-xs font-bold">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300">SPD <span id="badgeSpeed">LV.1</span></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300">TURN <span id="badgeTurn">LV.1</span></span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300">DRIFT <span id="badgeDrift">LV.1</span></span>
-        </div>
-      </div>
-
-      <!-- Primary Action Buttons -->
-      <div class="mt-7 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-        <button id="playBtn" class="siren-glow w-full sm:w-64 py-4 px-8 rounded-2xl bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 hover:from-red-500 hover:to-amber-400 active:scale-95 font-racing italic font-extrabold text-2xl tracking-wider text-white shadow-2xl border-2 border-white/30 transition cursor-pointer">
-          PLAY PURSUIT
-        </button>
-
-        <button id="openGarageBtn" class="w-full sm:w-56 py-4 px-6 rounded-2xl bg-slate-900/95 hover:bg-slate-800 active:scale-95 border-2 border-sky-400/70 font-racing italic font-extrabold text-xl tracking-wider text-sky-300 shadow-xl flex items-center justify-center gap-2.5 transition cursor-pointer">
-          <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-          GARAGE (10)
-        </button>
-      </div>
     </div>
 
-    <!-- Bottom Controls Footer -->
-    <div class="text-center text-xs sm:text-sm text-slate-300 font-medium">
-      Press <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-bold">A</span> or <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-bold">D</span> to Drift • Hit Ramps to Launch • Auto-Throttle Engaged
+    <!-- ======================================================================
+         4. PAUSE OVERLAY
+         ====================================================================== -->
+    <div class="modal-overlay hidden" id="screen-pause">
+        <div class="card-panel">
+            <div class="voxel-text" style="font-size: 26px; color: #fbc531;">PAUSED</div>
+            <button class="voxel-btn" id="btn-resume" style="width: 100%;">RESUME</button>
+            <button class="voxel-btn btn-blue" id="btn-pause-chars" style="width: 100%;">CHARACTERS</button>
+            <button class="voxel-btn btn-red" id="btn-quit-home" style="width: 100%;">TITLE SCREEN</button>
+        </div>
     </div>
-  </div>
 
-  <!-- GARAGE MODAL OVERLAY -->
-  <div id="garageModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-2 sm:p-5 bg-slate-950/85 backdrop-blur-md">
-    <div class="w-full max-w-6xl max-h-[94vh] overflow-y-auto rounded-3xl bg-slate-900 border-2 border-slate-700/90 shadow-2xl p-4 sm:p-6 flex flex-col gap-4">
-      <!-- Header -->
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h2 class="font-racing italic font-extrabold text-2xl sm:text-3xl text-white tracking-wide">MEGA TUNING GARAGE <span class="text-sky-400 text-lg sm:text-xl">(10 CARS)</span></h2>
-          <p class="text-xs sm:text-sm text-slate-400">Click any car to spin it on the 360° turntable, unlock 10 rides, and upgrade speed, turn & drift.</p>
+    <!-- ======================================================================
+         5. GAME OVER SCREEN (Crossy Road Score Card + Instant Replay)
+         ====================================================================== -->
+    <div class="modal-overlay hidden" id="screen-gameover">
+        <div class="card-panel">
+            <div id="gameover-reason" class="voxel-text" style="font-size: 22px; color: #ff5252;">SQUASHED!</div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-label">SCORE</div>
+                    <div class="stat-val" id="go-score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">BEST</div>
+                    <div class="stat-val" id="go-best" style="color: #fbc531;">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">COINS WON</div>
+                    <div class="stat-val" id="go-coins" style="color: #7bed9f;">+0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">MAX FEVER</div>
+                    <div class="stat-val" id="go-combo" style="color: #ff9ff3;">x1</div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+                <button class="voxel-btn" id="btn-retry" style="width: 100%;">PLAY AGAIN</button>
+                <div style="display: flex; gap: 10px; width: 100%;">
+                    <button class="voxel-btn btn-blue" id="btn-go-chars" style="flex: 1; font-size: 12px;">HEROES</button>
+                    <button class="voxel-btn btn-gold" id="btn-go-gacha" style="flex: 1; font-size: 12px;">PRIZES</button>
+                </div>
+            </div>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="px-4 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/60 font-racing font-extrabold text-lg text-emerald-400" id="garageCash">$250</div>
-          <button id="closeGarageBtn" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-red-600/80 text-white font-bold flex items-center justify-center transition cursor-pointer">✕</button>
-        </div>
-      </div>
-
-      <!-- Live 360 Turntable Showcase + Performance Tuning Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 rounded-2xl bg-slate-950/75 border border-slate-800 p-4">
-        <!-- Left: Live Interactive Turntable Canvas -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-between rounded-2xl bg-slate-900/90 border border-slate-800 p-3 relative overflow-hidden">
-          <div class="w-full flex items-center justify-between text-[11px] font-bold text-slate-400 z-10">
-            <span id="previewStatusBadge" class="uppercase tracking-wider text-sky-400">Live Turntable • Equipped</span>
-            <span id="previewCarClass" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-racing">STARTER COUPE</span>
-          </div>
-          <canvas id="garagePreviewCanvas" width="480" height="225" class="w-full h-36 my-1 cursor-grab active:cursor-grabbing"></canvas>
-          <div class="w-full flex items-center justify-between text-xs z-10 gap-2">
-            <span id="previewCarTagline" class="text-slate-300 italic truncate">Balanced pursuit coupe with predictable slides</span>
-            <button id="previewActionBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 font-racing font-bold text-[10px] text-sky-300 uppercase tracking-wider shrink-0 transition cursor-pointer">
-              EQUIPPED
-            </button>
-          </div>
-        </div>
-
-        <!-- Right: Performance Upgrades Section -->
-        <div class="lg:col-span-7 flex flex-col justify-between">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400">Performance Tuning (<span id="tuningCarTitle" class="text-white">STREET INTERCEPTOR</span>)</div>
-            <div id="garageFeedback" class="text-xs font-bold text-amber-400"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="upgradeGrid"></div>
-        </div>
-      </div>
-
-      <!-- 10-Car Selection Grid -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Select Vehicle Chassis (10 Total)</div>
-          <div id="garageUnlockedCount" class="text-xs font-bold text-emerald-400">1 / 10 Unlocked</div>
-        </div>
-        <div id="carGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
-      </div>
-
-      <!-- Footer -->
-      <div class="flex justify-end pt-1">
-        <button id="garageDoneBtn" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 font-racing italic font-extrabold text-lg text-white shadow-lg transition cursor-pointer">
-          READY TO RACE
-        </button>
-      </div>
     </div>
-  </div>
-
-  <!-- PAUSE OVERLAY -->
-  <div id="pauseModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border-2 border-slate-700 p-6 text-center shadow-2xl">
-      <h2 class="font-racing italic font-extrabold text-3xl text-white mb-2">PURSUIT PAUSED</h2>
-      <p class="text-sm text-slate-400 mb-6">Take a breather before hitting the asphalt again.</p>
-      <div class="flex flex-col gap-3">
-        <button id="resumeBtn" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 font-racing italic font-extrabold text-xl text-slate-950 transition cursor-pointer">RESUME</button>
-        <button id="quitToMenuBtn" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 font-racing font-bold text-base text-slate-200 transition cursor-pointer">QUIT TO GARAGE</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- BUSTED / GAME OVER MODAL -->
-  <div id="gameOverModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-    <div class="w-full max-w-md rounded-3xl bg-slate-900 border-2 border-red-500/70 p-6 sm:p-8 text-center shadow-2xl">
-      <div class="inline-block px-3 py-1 rounded-full bg-red-500/20 border border-red-500/50 text-red-400 text-xs font-extrabold uppercase tracking-widest mb-2">
-        5 / 5 Police Impacts
-      </div>
-      <h2 class="font-racing italic font-extrabold text-4xl sm:text-5xl text-white mb-1">BUSTED!</h2>
-      <p class="text-xs sm:text-sm text-slate-400 mb-6">5 police cruisers rammed your ride—upgrade your drift & turn in the Garage to juke them!</p>
-
-      <div class="grid grid-cols-3 gap-2.5 mb-6">
-        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Survived</div>
-          <div id="overTime" class="font-racing font-extrabold text-xl text-sky-400">0s</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Busted / Juked</div>
-          <div id="overWrecked" class="font-racing font-extrabold text-xl text-amber-400">0 / 0</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
-          <div class="text-[10px] font-bold uppercase text-slate-400">Cash Earned</div>
-          <div id="overCash" class="font-racing font-extrabold text-xl text-emerald-400">+$0</div>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button id="retryBtn" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 font-racing italic font-extrabold text-xl text-white shadow-lg transition cursor-pointer">
-          RETRY
-        </button>
-        <button id="overGarageBtn" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/50 font-racing italic font-extrabold text-xl text-sky-300 transition cursor-pointer">
-          GARAGE
-        </button>
-      </div>
-    </div>
-  </div>
+</div>
 
 <script>
 /**
  * ============================================================================
- * ESCAPE DRIFT: POLICE PURSUIT — HYPER-OPTIMIZED 2.5D HTML5 CANVAS ENGINE
+ * CROSSY ROAD: NEON & VOXEL OVERDRIVE
+ * Architecture:
+ *  - High-DPI / 8K Supersampling Isometric 2.5D Voxel Engine
+ *  - Fixed-Cap Object Pooling (Vehicles, Logs, Particles, Floating Texts)
+ *  - Procedural Web Audio Synthesizer (Zero External Audio Dependencies)
+ *  - Delta-Time (dt) Decoupled Physics (144Hz / 240Hz Ready)
  * ============================================================================
- * Architecture Overview:
- *  1. Save System & 10-Car Catalog (localStorage persistence, per-car tuning)
- *  2. Procedural Web Audio API Sound Engine (tire screech, siren, ramp, juke)
- *  3. Generic Zero-GC ObjectPool (particles, skid marks, pickups, popups)
- *  4. HiDPI Canvas & Procedural Asphalt Pattern Tile (Smooth HD / 8K toggle)
- *  5. Deterministic Infinite Chunk-Based World Streaming (950x950px chunks)
- *  6. 144Hz Fixed-Timestep Vector Drift & Z-Axis Jump Physics + Cop AI
- *  7. 2.5D Stacked-Layer Isometric Vehicle & World Renderer
- *  8. Interactive 360-Degree Garage Turntable & Upgrade UI Controller
- *  9. Sub-Stepped requestAnimationFrame Main Game Loop
  */
 
 (() => {
-  'use strict';
+    'use strict';
 
-  // ==========================================================================
-  // 1. 10-CAR CATALOG & PERSISTENT SAVE STATE
-  // ==========================================================================
-  const STORAGE_KEY = 'escape_drift_pursuit_v1';
-
-  const CAR_CATALOG = [
-    {
-      id: 'interceptor',
-      name: 'STREET INTERCEPTOR',
-      classLabel: 'STARTER COUPE',
-      tagline: 'Balanced pursuit coupe with predictable slides',
-      bodyKit: 'muscle',
-      color: '#ef4444',
-      accent: '#1e293b',
-      stripe: null,
-      cost: 0,
-      baseSpeed: 365,
-      baseTurn: 3.15,
-      baseDriftGrip: 4.35,
-      statBars: [30, 35, 30]
-    },
-    {
-      id: 'apex_turbo',
-      name: 'APEX TWIN-TURBO',
-      classLabel: 'SPORT TURBO',
-      tagline: 'Twin-scroll boost with crisp corner entry',
-      bodyKit: 'jdm',
-      color: '#0ea5e9',
-      accent: '#0f172a',
-      stripe: '#e0f2fe',
-      cost: 350,
-      baseSpeed: 382,
-      baseTurn: 3.32,
-      baseDriftGrip: 4.15,
-      statBars: [42, 44, 40]
-    },
-    {
-      id: 'night_jdm',
-      name: 'NIGHT RUNNER JDM',
-      classLabel: 'DRIFT SPEC',
-      tagline: 'Wide-angle steering lock for effortless jukes',
-      bodyKit: 'jdm',
-      color: '#10b981',
-      accent: '#064e3b',
-      stripe: '#a7f3d0',
-      cost: 650,
-      baseSpeed: 392,
-      baseTurn: 3.55,
-      baseDriftGrip: 3.85,
-      statBars: [48, 56, 52]
-    },
-    {
-      id: 'v8_bandit',
-      name: 'V8 BANDIT MUSCLE',
-      classLabel: 'HEAVY V8',
-      tagline: 'Raw supercharged torque and long smoky drifts',
-      bodyKit: 'muscle',
-      color: '#f97316',
-      accent: '#18181b',
-      stripe: '#fef08a',
-      cost: 950,
-      baseSpeed: 406,
-      baseTurn: 3.38,
-      baseDriftGrip: 3.72,
-      statBars: [58, 50, 60]
-    },
-    {
-      id: 'rally_rs',
-      name: 'RALLY SPEC RS',
-      classLabel: 'AWD RALLY',
-      tagline: 'All-wheel gravel bite with instant snap recovery',
-      bodyKit: 'rally',
-      color: '#3b82f6',
-      accent: '#172554',
-      stripe: '#facc15',
-      cost: 1300,
-      baseSpeed: 416,
-      baseTurn: 3.72,
-      baseDriftGrip: 4.55,
-      statBars: [64, 68, 66]
-    },
-    {
-      id: 'cyber_gt',
-      name: 'CYBER NEON GT',
-      classLabel: 'CYBER TUNER',
-      tagline: 'Active aero wing and razor-sharp drift transitions',
-      bodyKit: 'super',
-      color: '#ec4899',
-      accent: '#1e1b4b',
-      stripe: '#38bdf8',
-      cost: 1750,
-      baseSpeed: 428,
-      baseTurn: 3.85,
-      baseDriftGrip: 4.10,
-      statBars: [72, 74, 74]
-    },
-    {
-      id: 'baja_trophy',
-      name: 'DESERT BAJA TROPHY',
-      classLabel: 'OFFROAD TRUCK',
-      tagline: 'Long-travel suspension launches higher off ramps',
-      bodyKit: 'baja',
-      color: '#eab308',
-      accent: '#1c1917',
-      stripe: '#ef4444',
-      cost: 2250,
-      baseSpeed: 438,
-      baseTurn: 3.78,
-      baseDriftGrip: 4.25,
-      statBars: [78, 72, 78]
-    },
-    {
-      id: 'v12_super',
-      name: 'TWIN-V12 SUPERCAR',
-      classLabel: 'EXOTIC V12',
-      tagline: 'Mid-engine Italian exotic built to outrun interceptors',
-      bodyKit: 'super',
-      color: '#f43f5e',
-      accent: '#09090b',
-      stripe: '#ffffff',
-      cost: 2900,
-      baseSpeed: 452,
-      baseTurn: 4.02,
-      baseDriftGrip: 4.20,
-      statBars: [85, 84, 84]
-    },
-    {
-      id: 'phantom_hyper',
-      name: 'PHANTOM HYPERCAR',
-      classLabel: 'HYPER PROTOTYPE',
-      tagline: 'Carbon monocoque with extreme cornering velocity',
-      bodyKit: 'hyper',
-      color: '#a855f7',
-      accent: '#09090b',
-      stripe: '#22d3ee',
-      cost: 3800,
-      baseSpeed: 468,
-      baseTurn: 4.20,
-      baseDriftGrip: 4.30,
-      statBars: [92, 91, 90]
-    },
-    {
-      id: 'gold_vip',
-      name: 'GOLD VIP PROTO',
-      classLabel: 'APEX LEGEND',
-      tagline: '24K championship prototype—unmatched drift mastery',
-      bodyKit: 'hyper',
-      color: '#fbbf24',
-      accent: '#18181b',
-      stripe: '#fef9c3',
-      cost: 5000,
-      baseSpeed: 485,
-      baseTurn: 4.40,
-      baseDriftGrip: 4.45,
-      statBars: [100, 100, 100]
-    }
-  ];
-
-  const UPGRADE_SPECS = [
-    { key: 'speed', label: 'TOP SPEED', desc: '+14 km/h Top Speed', baseCost: 120, stepCost: 110, maxLvl: 5, accent: 'sky' },
-    { key: 'turn',  label: 'STEERING',  desc: '+8% Turn Agility',   baseCost: 110, stepCost: 100, maxLvl: 5, accent: 'amber' },
-    { key: 'drift', label: 'DRIFT GRIP', desc: '+10% Slide Control', baseCost: 110, stepCost: 100, maxLvl: 5, accent: 'emerald' }
-  ];
-
-  function createDefaultSave() {
-    const upgrades = {};
-    for (const c of CAR_CATALOG) {
-      upgrades[c.id] = { speed: 1, turn: 1, drift: 1 };
-    }
-    return {
-      cash: 250,
-      bestTime: 0,
-      selectedCar: 'interceptor',
-      unlockedCars: ['interceptor'],
-      upgrades
-    };
-  }
-
-  let saveState = createDefaultSave();
-
-  function loadSave() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        saveState.cash = Number.isFinite(parsed.cash) ? parsed.cash : 250;
-        saveState.bestTime = Number.isFinite(parsed.bestTime) ? parsed.bestTime : 0;
-        if (Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length > 0) {
-          saveState.unlockedCars = parsed.unlockedCars;
+    /* ========================================================================
+       SECTION 1: PROCEDURAL WEB AUDIO SYNTHESIZER (SFX & Dynamic Chimes)
+       ======================================================================== */
+    class SoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.muted = false;
         }
-        if (parsed.selectedCar && CAR_CATALOG.some(c => c.id === parsed.selectedCar)) {
-          saveState.selectedCar = parsed.selectedCar;
-        }
-        if (parsed.upgrades && typeof parsed.upgrades === 'object') {
-          for (const c of CAR_CATALOG) {
-            const u = parsed.upgrades[c.id];
-            if (u) {
-              saveState.upgrades[c.id] = {
-                speed: Math.min(5, Math.max(1, u.speed || 1)),
-                turn: Math.min(5, Math.max(1, u.turn || 1)),
-                drift: Math.min(5, Math.max(1, u.drift || 1))
-              };
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
             }
-          }
-        }
-      }
-    } catch (_) {
-      // Ignore storage quota / privacy mode errors
-    }
-  }
-
-  function persistSave() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState));
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
-  loadSave();
-
-  function getCarStats(carId = saveState.selectedCar) {
-    const car = CAR_CATALOG.find(c => c.id === carId) || CAR_CATALOG[0];
-    const upg = saveState.upgrades[car.id] || { speed: 1, turn: 1, drift: 1 };
-    return {
-      car,
-      upg,
-      topSpeed: car.baseSpeed + (upg.speed - 1) * 18,
-      turnRate: car.baseTurn + (upg.turn - 1) * 0.24,
-      driftGrip: car.baseDriftGrip + (upg.drift - 1) * 0.22,
-      jumpBoost: car.bodyKit === 'baja' ? 1.15 : 1.0
-    };
-  }
-
-  // ==========================================================================
-  // 2. PROCEDURAL WEB AUDIO API SOUND ENGINE (ZERO EXTERNAL ASSETS)
-  // ==========================================================================
-  class SoundEngine {
-    constructor() {
-      this.ctx = null;
-      this.muted = false;
-      this.screechGain = null;
-      this.sirenOsc = null;
-      this.sirenGain = null;
-    }
-
-    init() {
-      if (this.ctx) {
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        return;
-      }
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      this.ctx = new AudioCtx();
-
-      // Continuous filtered noise node for tire drift screech
-      const bufferSize = this.ctx.sampleRate * 1.5;
-      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      const noiseSource = this.ctx.createBufferSource();
-      noiseSource.buffer = noiseBuffer;
-      noiseSource.loop = true;
-
-      const bandpass = this.ctx.createBiquadFilter();
-      bandpass.type = 'bandpass';
-      bandpass.frequency.value = 1150;
-      bandpass.Q.value = 4.5;
-
-      this.screechGain = this.ctx.createGain();
-      this.screechGain.gain.value = 0;
-
-      noiseSource.connect(bandpass);
-      bandpass.connect(this.screechGain);
-      this.screechGain.connect(this.ctx.destination);
-      noiseSource.start();
-    }
-
-    setScreech(intensity) {
-      if (!this.ctx || !this.screechGain) return;
-      const target = this.muted ? 0 : Math.min(0.14, Math.max(0, intensity * 0.14));
-      this.screechGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.04);
-    }
-
-    playTone(freqStart, freqEnd, duration, type = 'triangle', vol = 0.15) {
-      if (this.muted) return;
-      this.init();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freqStart, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
-    playJump() {
-      this.playTone(190, 560, 0.28, 'sine', 0.18);
-    }
-
-    playCash() {
-      this.playTone(740, 1180, 0.14, 'triangle', 0.16);
-    }
-
-    playJuke() {
-      this.playTone(420, 880, 0.22, 'sine', 0.18);
-    }
-
-    playCrash() {
-      this.playTone(150, 38, 0.34, 'sawtooth', 0.24);
-    }
-
-    playWave() {
-      this.playTone(520, 780, 0.18, 'square', 0.12);
-      setTimeout(() => this.playTone(780, 520, 0.22, 'square', 0.12), 180);
-    }
-
-    toggleMute() {
-      this.muted = !this.muted;
-      if (this.muted) this.setScreech(0);
-      return this.muted;
-    }
-  }
-
-  const sfx = new SoundEngine();
-
-  // ==========================================================================
-  // 3. ZERO-GC OBJECT POOLING (PARTICLES, SKID MARKS, PICKUPS, POPUPS)
-  // ==========================================================================
-  class ObjectPool {
-    constructor(factory, capacity) {
-      this.pool = new Array(capacity);
-      this.cursor = 0;
-      for (let i = 0; i < capacity; i++) {
-        const obj = factory();
-        obj.active = false;
-        this.pool[i] = obj;
-      }
-    }
-
-    spawn() {
-      const len = this.pool.length;
-      for (let i = 0; i < len; i++) {
-        const idx = (this.cursor + i) % len;
-        if (!this.pool[idx].active) {
-          this.cursor = (idx + 1) % len;
-          this.pool[idx].active = true;
-          return this.pool[idx];
-        }
-      }
-      // Recycle oldest slot if saturated
-      const recycled = this.pool[this.cursor];
-      this.cursor = (this.cursor + 1) % len;
-      recycled.active = true;
-      return recycled;
-    }
-
-    clear() {
-      for (let i = 0; i < this.pool.length; i++) {
-        this.pool[i].active = false;
-      }
-    }
-  }
-
-  const particlePool = new ObjectPool(() => ({
-    active: false, x: 0, y: 0, z: 0,
-    vx: 0, vy: 0, vz: 0,
-    size: 4, endSize: 12,
-    alpha: 0.6, life: 0, maxLife: 0.5,
-    color: '#cbd5e1'
-  }), 360);
-
-  const skidPool = new ObjectPool(() => ({
-    active: false, x1: 0, y1: 0, x2: 0, y2: 0,
-    alpha: 0.45, life: 0, maxLife: 4.5
-  }), 450);
-
-  const pickupPool = new ObjectPool(() => ({
-    active: false, x: 0, y: 0, value: 25,
-    bobPhase: 0, chunkKey: ''
-  }), 80);
-
-  const popupPool = new ObjectPool(() => ({
-    active: false, x: 0, y: 0, vy: -45,
-    text: '', color: '#34d399', life: 0, maxLife: 1.0
-  }), 40);
-
-  function spawnParticle(x, y, z, vx, vy, vz, size, endSize, color, maxLife, alpha = 0.65) {
-    const p = particlePool.spawn();
-    p.x = x; p.y = y; p.z = z;
-    p.vx = vx; p.vy = vy; p.vz = vz;
-    p.size = size; p.endSize = endSize;
-    p.color = color; p.life = 0; p.maxLife = maxLife;
-    p.alpha = alpha;
-  }
-
-  function spawnSkid(x1, y1, x2, y2, alpha = 0.42) {
-    const s = skidPool.spawn();
-    s.x1 = x1; s.y1 = y1; s.x2 = x2; s.y2 = y2;
-    s.alpha = alpha; s.life = 0; s.maxLife = 4.2;
-  }
-
-  function spawnPopup(x, y, text, color = '#34d399') {
-    const pop = popupPool.spawn();
-    pop.x = x; pop.y = y; pop.vy = -48;
-    pop.text = text; pop.color = color;
-    pop.life = 0; pop.maxLife = 1.05;
-  }
-
-  // ==========================================================================
-  // 4. CANVAS SETUP & PROCEDURAL ASPHALT TEXTURE TILE (SMOOTH HD / 8K TOGGLE)
-  // ==========================================================================
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
-  let viewW = window.innerWidth;
-  let viewH = window.innerHeight;
-  let renderScale = 1;
-  let ultra8KMode = false; // Default Smooth Native HD (1.0x-1.5x DPR) for butter-smooth frame pacing
-
-  function resizeCanvas() {
-    viewW = window.innerWidth;
-    viewH = window.innerHeight;
-    const baseDpr = window.devicePixelRatio || 1;
-    const targetScale = ultra8KMode
-      ? Math.min(7680 / Math.max(1, viewW), 4320 / Math.max(1, viewH))
-      : Math.min(baseDpr, 1.5);
-    renderScale = Math.max(1, targetScale);
-
-    canvas.width = Math.floor(viewW * renderScale);
-    canvas.height = Math.floor(viewH * renderScale);
-    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = ultra8KMode ? 'high' : 'medium';
-
-    const resLabel = document.getElementById('hudResLabel');
-    if (resLabel) {
-      resLabel.textContent = `${canvas.width}×${canvas.height}`;
-    }
-  }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
-
-  // Build offscreen procedural asphalt tile with subtle road speckle & lane dashes
-  const asphaltTile = document.createElement('canvas');
-  asphaltTile.width = 256;
-  asphaltTile.height = 256;
-  const aCtx = asphaltTile.getContext('2d');
-  aCtx.fillStyle = '#334155';
-  aCtx.fillRect(0, 0, 256, 256);
-
-  // Subtle asphalt aggregate blocks (matching crisp stylized urban pavement)
-  for (let i = 0; i < 65; i++) {
-    const rx = (i * 73) % 256;
-    const ry = (i * 137) % 256;
-    const rw = 8 + (i % 4) * 6;
-    const rh = 4 + (i % 3) * 4;
-    aCtx.fillStyle = i % 2 === 0 ? 'rgba(15, 23, 42, 0.16)' : 'rgba(148, 163, 184, 0.08)';
-    aCtx.fillRect(rx, ry, rw, rh);
-  }
-  // Subtle highway grid markings
-  aCtx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
-  aCtx.lineWidth = 2;
-  aCtx.setLineDash([18, 22]);
-  aCtx.beginPath();
-  aCtx.moveTo(128, 0);
-  aCtx.lineTo(128, 256);
-  aCtx.moveTo(0, 128);
-  aCtx.lineTo(256, 128);
-  aCtx.stroke();
-
-  const asphaltPattern = ctx.createPattern(asphaltTile, 'repeat');
-
-  // ==========================================================================
-  // 5. DETERMINISTIC INFINITE CHUNK-BASED WORLD STREAMING (950x950 CHUNKS)
-  // ==========================================================================
-  const CHUNK_SIZE = 950;
-  const activeChunks = new Map();
-  const obstacles = [];
-  const ramps = [];
-
-  function chunkRand(cx, cy, salt) {
-    let h = Math.imul(cx, 374761393) + Math.imul(cy, 668265263) + Math.imul(salt, 1442695041);
-    h = (h ^ (h >>> 13)) >>> 0;
-    h = Math.imul(h, 1274126177) >>> 0;
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-  }
-
-  function createChunkData(cx, cy) {
-    const key = `${cx},${cy}`;
-    const originX = cx * CHUNK_SIZE;
-    const originY = cy * CHUNK_SIZE;
-    const chunkObs = [];
-    const chunkRamps = [];
-
-    // Keep immediate spawn origin (0,0) clear of rocks so player never spawns inside an island
-    const isOriginChunk = (cx === 0 && cy === 0);
-
-    // 1. Roundabout Rock Island (1-2 per chunk)
-    const obsCount = isOriginChunk ? 1 : (chunkRand(cx, cy, 11) > 0.35 ? 2 : 1);
-    for (let i = 0; i < obsCount; i++) {
-      let ox = originX + 180 + chunkRand(cx, cy, 20 + i * 7) * (CHUNK_SIZE - 360);
-      let oy = originY + 180 + chunkRand(cx, cy, 23 + i * 7) * (CHUNK_SIZE - 360);
-      if (isOriginChunk && Math.hypot(ox, oy) < 260) {
-        ox += 320;
-        oy -= 260;
-      }
-      const radius = 58 + chunkRand(cx, cy, 29 + i * 7) * 24;
-      const obs = {
-        x: ox,
-        y: oy,
-        radius,
-        ringRadius: radius + 44,
-        rot: chunkRand(cx, cy, 31 + i) * Math.PI * 2,
-        chunkKey: key
-      };
-      chunkObs.push(obs);
-      obstacles.push(obs);
-    }
-
-    // 2. Yellow-Striped Jump Ramps (1-2 per chunk)
-    const rampCount = chunkRand(cx, cy, 51) > 0.4 ? 2 : 1;
-    for (let i = 0; i < rampCount; i++) {
-      let rx = originX + 160 + chunkRand(cx, cy, 60 + i * 9) * (CHUNK_SIZE - 320);
-      let ry = originY + 160 + chunkRand(cx, cy, 64 + i * 9) * (CHUNK_SIZE - 320);
-      // Avoid overlapping rock islands
-      let overlaps = false;
-      for (const o of chunkObs) {
-        if (Math.hypot(rx - o.x, ry - o.y) < o.ringRadius + 90) {
-          overlaps = true;
-          break;
-        }
-      }
-      if (overlaps) continue;
-      const ramp = {
-        x: rx,
-        y: ry,
-        width: 78,
-        length: 112,
-        angle: chunkRand(cx, cy, 70 + i * 9) * Math.PI * 2,
-        chunkKey: key
-      };
-      chunkRamps.push(ramp);
-      ramps.push(ramp);
-    }
-
-    // 3. Cash Pickups ($25 stacks)
-    const cashCount = 2 + Math.floor(chunkRand(cx, cy, 91) * 3);
-    for (let i = 0; i < cashCount; i++) {
-      const px = originX + 100 + chunkRand(cx, cy, 100 + i * 5) * (CHUNK_SIZE - 200);
-      const py = originY + 100 + chunkRand(cx, cy, 103 + i * 5) * (CHUNK_SIZE - 200);
-      const p = pickupPool.spawn();
-      p.x = px;
-      p.y = py;
-      p.value = 25;
-      p.bobPhase = chunkRand(cx, cy, 107 + i) * Math.PI * 2;
-      p.chunkKey = key;
-    }
-
-    return { key, cx, cy, obstacles: chunkObs, ramps: chunkRamps };
-  }
-
-  function clearInfiniteWorld() {
-    activeChunks.clear();
-    obstacles.length = 0;
-    ramps.length = 0;
-    pickupPool.clear();
-  }
-
-  function updateInfiniteWorld(centerX, centerY) {
-    const centerCx = Math.floor(centerX / CHUNK_SIZE);
-    const centerCy = Math.floor(centerY / CHUNK_SIZE);
-    const radius = 2; // 5x5 active chunk window around player
-
-    // Load missing chunks in window
-    for (let dy = -radius; dy <= radius; dy++) {
-      for (let dx = -radius; dx <= radius; dx++) {
-        const cx = centerCx + dx;
-        const cy = centerCy + dy;
-        const key = `${cx},${cy}`;
-        if (!activeChunks.has(key)) {
-          activeChunks.set(key, createChunkData(cx, cy));
-        }
-      }
-    }
-
-    // Unload distant chunks beyond radius + 1
-    for (const [key, chunk] of activeChunks.entries()) {
-      if (Math.abs(chunk.cx - centerCx) > radius + 1 || Math.abs(chunk.cy - centerCy) > radius + 1) {
-        activeChunks.delete(key);
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          if (obstacles[i].chunkKey === key) obstacles.splice(i, 1);
-        }
-        for (let i = ramps.length - 1; i >= 0; i--) {
-          if (ramps[i].chunkKey === key) ramps.splice(i, 1);
-        }
-        for (const p of pickupPool.pool) {
-          if (p.active && p.chunkKey === key) p.active = false;
-        }
-      }
-    }
-  }
-
-  // ==========================================================================
-  // 6. GAME STATE, INPUTS & POLICE PURSUIT AI
-  // ==========================================================================
-  let gameMode = 'START'; // 'START' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
-  const input = { left: false, right: false };
-
-  const player = {
-    x: 0,
-    y: 0,
-    z: 0,
-    vx: 0,
-    vy: 0,
-    vz: 0,
-    angle: -Math.PI / 4,
-    speed: 0,
-    slipAngle: 0,
-    isDrifting: false,
-    hits: 0,
-    maxHits: 5,
-    hitCooldown: 0,
-    rampCooldown: 0,
-    prevRearL: null,
-    prevRearR: null
-  };
-
-  const camera = {
-    x: 0,
-    y: 0,
-    shake: 0
-  };
-
-  const runStats = {
-    elapsed: 0,
-    wave: 1,
-    waveTimer: 30.0,
-    evadedCount: 0,
-    jukedCount: 0,
-    cashEarned: 0
-  };
-
-  const cops = [];
-
-  // Keyboard Listeners (A/D & ArrowLeft/ArrowRight)
-  window.addEventListener('keydown', (e) => {
-    const code = e.code;
-    if (code === 'KeyA' || code === 'ArrowLeft') {
-      input.left = true;
-      sfx.init();
-    } else if (code === 'KeyD' || code === 'ArrowRight') {
-      input.right = true;
-      sfx.init();
-    } else if (code === 'Escape' || code === 'KeyP') {
-      if (gameMode === 'PLAYING') pauseGame();
-      else if (gameMode === 'PAUSED') resumeGame();
-    }
-  });
-
-  window.addEventListener('keyup', (e) => {
-    const code = e.code;
-    if (code === 'KeyA' || code === 'ArrowLeft') input.left = false;
-    else if (code === 'KeyD' || code === 'ArrowRight') input.right = false;
-  });
-
-  // Touch Buttons
-  const touchLeft = document.getElementById('touchLeft');
-  const touchRight = document.getElementById('touchRight');
-  const bindHold = (el, side) => {
-    const down = (e) => { e.preventDefault(); sfx.init(); input[side] = true; };
-    const up = (e) => { e.preventDefault(); input[side] = false; };
-    el.addEventListener('touchstart', down, { passive: false });
-    el.addEventListener('touchend', up, { passive: false });
-    el.addEventListener('touchcancel', up, { passive: false });
-    el.addEventListener('mousedown', down);
-    el.addEventListener('mouseup', up);
-    el.addEventListener('mouseleave', up);
-  };
-  bindHold(touchLeft, 'left');
-  bindHold(touchRight, 'right');
-
-  function spawnCop(spawnDistance = 680) {
-    const stats = getCarStats();
-    const spawnAngle = player.angle + Math.PI + (Math.random() - 0.5) * 1.4;
-    const sx = player.x + Math.cos(spawnAngle) * spawnDistance;
-    const sy = player.y + Math.sin(spawnAngle) * spawnDistance;
-    const toPlayer = Math.atan2(player.y - sy, player.x - sx);
-    const waveBonus = 1 + (runStats.wave - 1) * 0.015;
-    // +4% base advantage over player so cruisers close distance steadily on straightaways
-    const speed = stats.topSpeed * 1.04 * waveBonus;
-
-    cops.push({
-      x: sx,
-      y: sy,
-      z: 0,
-      vx: Math.cos(toPlayer) * speed * 0.85,
-      vy: Math.sin(toPlayer) * speed * 0.85,
-      vz: 0,
-      angle: toPlayer,
-      speed,
-      sirenPhase: Math.random() * Math.PI * 2,
-      jukedCooldown: 0,
-      spinRate: 0,
-      rampCooldown: 0,
-      isSurging: false,
-      prevRearL: null,
-      prevRearR: null
-    });
-  }
-
-  function resetPlayerForRun(isDemo = false) {
-    input.left = false;
-    input.right = false;
-
-    player.x = 0;
-    player.y = 0;
-    player.z = 0;
-    player.angle = -Math.PI / 4;
-    const stats = getCarStats();
-    player.speed = stats.topSpeed * 0.85;
-    player.vx = Math.cos(player.angle) * player.speed;
-    player.vy = Math.sin(player.angle) * player.speed;
-    player.vz = 0;
-    player.slipAngle = 0;
-    player.isDrifting = false;
-    player.hits = 0;
-    player.hitCooldown = 0;
-    player.rampCooldown = 0;
-    player.prevRearL = null;
-    player.prevRearR = null;
-
-    camera.x = player.x;
-    camera.y = player.y;
-    camera.shake = 0;
-
-    runStats.elapsed = 0;
-    runStats.wave = 1;
-    runStats.waveTimer = 30.0;
-    runStats.evadedCount = 0;
-    runStats.jukedCount = 0;
-    runStats.cashEarned = 0;
-
-    cops.length = 0;
-    particlePool.clear();
-    skidPool.clear();
-    popupPool.clear();
-    clearInfiniteWorld();
-    updateInfiniteWorld(player.x, player.y);
-
-    // Spawn initial pursuing cruisers
-    spawnCop(isDemo ? 420 : 620);
-    if (isDemo) spawnCop(540);
-  }
-
-  function normalizeAngle(a) {
-    while (a > Math.PI) a -= Math.PI * 2;
-    while (a < -Math.PI) a += Math.PI * 2;
-    return a;
-  }
-
-  function updatePhysics(dt) {
-    const stats = getCarStats();
-    const isDemo = (gameMode === 'START');
-
-    // 1. Steering Input: Strictly zero auto-turn when AFK during PLAYING mode!
-    let steerInput = 0;
-    if (isDemo) {
-      // Gentle figure-8 drift showcase behind Start Screen
-      steerInput = Math.sin(performance.now() * 0.0014) * 0.72;
-    } else {
-      if (input.left) steerInput -= 1;
-      if (input.right) steerInput += 1;
-    }
-
-    if (steerInput !== 0) {
-      // Airborne steering is slightly damped so mid-air control feels smooth & never flips
-      const airControl = player.z > 2 ? 0.58 : 1.0;
-      player.angle = normalizeAngle(player.angle + steerInput * stats.turnRate * airControl * dt);
-    }
-
-    // 2. Always-Forward Auto-Throttle & Vector Drift Interpolation
-    const targetSpeed = stats.topSpeed;
-    const forwardX = Math.cos(player.angle);
-    const forwardY = Math.sin(player.angle);
-
-    // Desired velocity along car's facing heading
-    const targetVx = forwardX * targetSpeed;
-    const targetVy = forwardY * targetSpeed;
-
-    // Lower grip while airborne so momentum carries cleanly over jumps
-    const effectiveGrip = player.z > 2 ? 1.15 : stats.driftGrip;
-    const blend = 1 - Math.exp(-effectiveGrip * dt);
-    player.vx += (targetVx - player.vx) * blend;
-    player.vy += (targetVy - player.vy) * blend;
-
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
-    player.speed = Math.hypot(player.vx, player.vy);
-
-    // Compute drift slip angle between car heading and actual velocity vector
-    const velAngle = player.speed > 10 ? Math.atan2(player.vy, player.vx) : player.angle;
-    player.slipAngle = Math.abs(normalizeAngle(player.angle - velAngle));
-    player.isDrifting = (player.z <= 2 && player.slipAngle > 0.20 && player.speed > 160);
-
-    // 3. Tire Skid Marks, Smoke Particles & Tire Screech Audio
-    const rearOffset = -20;
-    const trackHalf = 11;
-    const cosA = Math.cos(player.angle);
-    const sinA = Math.sin(player.angle);
-    const rearCenterX = player.x + cosA * rearOffset;
-    const rearCenterY = player.y + sinA * rearOffset;
-    const rearLX = rearCenterX - sinA * trackHalf;
-    const rearLY = rearCenterY + cosA * trackHalf;
-    const rearRX = rearCenterX + sinA * trackHalf;
-    const rearRY = rearCenterY - cosA * trackHalf;
-
-    if (player.isDrifting) {
-      if (player.prevRearL && player.prevRearR) {
-        spawnSkid(player.prevRearL.x, player.prevRearL.y, rearLX, rearLY, Math.min(0.55, player.slipAngle * 0.75));
-        spawnSkid(player.prevRearR.x, player.prevRearR.y, rearRX, rearRY, Math.min(0.55, player.slipAngle * 0.75));
-      }
-      if (Math.random() < 0.75) {
-        const wheelX = Math.random() < 0.5 ? rearLX : rearRX;
-        const wheelY = Math.random() < 0.5 ? rearLY : rearRY;
-        spawnParticle(
-          wheelX, wheelY, 2,
-          -player.vx * 0.12 + (Math.random() - 0.5) * 28,
-          -player.vy * 0.12 + (Math.random() - 0.5) * 28,
-          12 + Math.random() * 14,
-          5, 16, '#e2e8f0', 0.45, 0.42
-        );
-      }
-      if (!isDemo) sfx.setScreech(Math.min(1, (player.slipAngle - 0.18) * 1.4));
-    } else {
-      if (!isDemo) sfx.setScreech(0);
-    }
-
-    if (player.z <= 2) {
-      player.prevRearL = { x: rearLX, y: rearLY };
-      player.prevRearR = { x: rearRX, y: rearRY };
-    } else {
-      player.prevRearL = null;
-      player.prevRearR = null;
-    }
-
-    // 4. Z-Axis Jump Physics (Zero Flip / Zero Crash Landing)
-    if (player.rampCooldown > 0) player.rampCooldown -= dt;
-    if (player.hitCooldown > 0) player.hitCooldown -= dt;
-
-    if (player.z > 0 || player.vz > 0) {
-      player.z += player.vz * dt;
-      player.vz -= 640 * dt; // Gravity
-      if (player.z <= 0) {
-        player.z = 0;
-        player.vz = 0;
-        // Smooth suspension landing dust burst (car never flips or crashes!)
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          spawnParticle(
-            player.x + Math.cos(a) * 14,
-            player.y + Math.sin(a) * 14,
-            1,
-            Math.cos(a) * 55,
-            Math.sin(a) * 55,
-            10,
-            4, 12, '#cbd5e1', 0.35, 0.45
-          );
-        }
-      }
-    }
-
-    // Stream infinite chunks around player
-    updateInfiniteWorld(player.x, player.y);
-
-    // 5. Ramp Launch Check (Player)
-    if (player.z <= 3 && player.rampCooldown <= 0) {
-      for (const ramp of ramps) {
-        const dx = player.x - ramp.x;
-        const dy = player.y - ramp.y;
-        const rCos = Math.cos(-ramp.angle);
-        const rSin = Math.sin(-ramp.angle);
-        const localX = dx * rCos - dy * rSin;
-        const localY = dx * rSin + dy * rCos;
-
-        if (Math.abs(localX) < ramp.length * 0.52 && Math.abs(localY) < ramp.width * 0.56) {
-          player.vz = 265 * stats.jumpBoost;
-          player.z = 4;
-          player.rampCooldown = 0.65;
-          // Slight speed kick off ramp
-          player.vx += Math.cos(player.angle) * 55;
-          player.vy += Math.sin(player.angle) * 55;
-          if (!isDemo) {
-            sfx.playJump();
-            spawnPopup(player.x, player.y - 26, 'AIRBORNE!', '#38bdf8');
-          }
-          break;
-        }
-      }
-    }
-
-    // 6. Roundabout Rock Island Soft Deflection (Heading-Preserving)
-    if (player.z < 26) {
-      for (const obs of obstacles) {
-        const dx = player.x - obs.x;
-        const dy = player.y - obs.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = obs.radius + 19;
-        if (dist < minDist && dist > 0.001) {
-          const nx = dx / dist;
-          const ny = dy / dist;
-          player.x = obs.x + nx * (minDist + 1);
-          player.y = obs.y + ny * (minDist + 1);
-          // Slide velocity along rock tangent without overwriting player.angle
-          const vn = player.vx * nx + player.vy * ny;
-          if (vn < 0) {
-            player.vx -= nx * vn * 1.15;
-            player.vy -= ny * vn * 1.15;
-          }
-        }
-      }
-    }
-
-    // 7. Cash Pickups Collection
-    if (!isDemo && player.z < 28) {
-      for (const p of pickupPool.pool) {
-        if (!p.active) continue;
-        p.bobPhase += dt * 4.5;
-        if (Math.hypot(player.x - p.x, player.y - p.y) < 36) {
-          p.active = false;
-          saveState.cash += p.value;
-          runStats.cashEarned += p.value;
-          persistSave();
-          sfx.playCash();
-          spawnPopup(p.x, p.y - 18, `+$${p.value}`, '#34d399');
-        }
-      }
-    }
-
-    // 8. Wave Timer & 30-Second Escalation
-    if (!isDemo) {
-      runStats.elapsed += dt;
-      runStats.waveTimer -= dt;
-      if (runStats.waveTimer <= 0) {
-        runStats.wave++;
-        runStats.waveTimer = 30.0;
-        const newCops = Math.min(3, 1 + Math.floor(runStats.wave / 2));
-        for (let i = 0; i < newCops; i++) {
-          spawnCop(660 + i * 90);
-        }
-        sfx.playWave();
-        showBanner('REINFORCEMENTS INBOUND!', `+${newCops} POLICE INTERCEPTOR${newCops > 1 ? 'S' : ''}`, 'bg-red-600/90');
-      }
-    }
-
-    // 9. Police Cruiser Pursuit AI, On-Screen Turbo Surge, Juking & Collisions
-    const halfViewW = viewW * 0.54;
-    const halfViewH = viewH * 0.54;
-
-    for (let i = cops.length - 1; i >= 0; i--) {
-      const cop = cops[i];
-      cop.sirenPhase += dt * 11;
-      if (cop.rampCooldown > 0) cop.rampCooldown -= dt;
-
-      // Respawn cruisers if player outruns them far behind in the infinite world
-      const distToPlayer = Math.hypot(player.x - cop.x, player.y - cop.y);
-      if (distToPlayer > 1750) {
-        const respawnAngle = player.angle + (Math.random() - 0.5) * 1.6;
-        cop.x = player.x + Math.cos(respawnAngle) * 760;
-        cop.y = player.y + Math.sin(respawnAngle) * 760;
-        cop.z = 0;
-        cop.vz = 0;
-        cop.jukedCooldown = 0;
-        cop.angle = Math.atan2(player.y - cop.y, player.x - cop.x);
-        cop.vx = Math.cos(cop.angle) * cop.speed;
-        cop.vy = Math.sin(cop.angle) * cop.speed;
-      }
-
-      // Check if cop is visible on screen for Interceptor Turbo Surge
-      const isOnScreen = Math.abs(cop.x - camera.x) < halfViewW && Math.abs(cop.y - camera.y) < halfViewH;
-      const waveBonus = 1 + (runStats.wave - 1) * 0.015;
-      const basePursuitSpeed = stats.topSpeed * 1.04 * waveBonus;
-
-      if (cop.jukedCooldown > 0) {
-        // Juked spin-out slide! Cruiser overshoots with heavy inertia
-        cop.jukedCooldown -= dt;
-        cop.isSurging = false;
-        cop.angle = normalizeAngle(cop.angle + cop.spinRate * dt);
-        cop.spinRate *= Math.pow(0.25, dt);
-        cop.vx *= Math.pow(0.55, dt);
-        cop.vy *= Math.pow(0.55, dt);
-      } else {
-        // Predictive pursuit steering with heavier turning inertia (makes sharp drift jukes effective!)
-        const leadTime = Math.min(0.45, distToPlayer / 950);
-        const aimX = player.x + player.vx * leadTime;
-        const aimY = player.y + player.vy * leadTime;
-        const desiredAngle = Math.atan2(aimY - cop.y, aimX - cop.x);
-        const angleDiff = normalizeAngle(desiredAngle - cop.angle);
-
-        const maxCopTurn = 2.22; // Heavier steering inertia so cops overshoot sharp player cuts
-        const turnStep = Math.max(-maxCopTurn * dt, Math.min(maxCopTurn * dt, angleDiff));
-        cop.angle = normalizeAngle(cop.angle + turnStep);
-
-        // Engage +7% On-Screen Interceptor Turbo Surge when visible and aligned
-        cop.isSurging = isOnScreen && Math.abs(angleDiff) < 0.75 && cop.z <= 2;
-        const targetCopSpeed = basePursuitSpeed * (cop.isSurging ? 1.07 : 1.0);
-
-        const cFx = Math.cos(cop.angle);
-        const cFy = Math.sin(cop.angle);
-        const copGrip = cop.z > 2 ? 1.0 : 3.2;
-        const cBlend = 1 - Math.exp(-copGrip * dt);
-        cop.vx += (cFx * targetCopSpeed - cop.vx) * cBlend;
-        cop.vy += (cFy * targetCopSpeed - cop.vy) * cBlend;
-
-        // Check if player just pulled off a sharp drift juke on a charging cruiser!
-        if (!isDemo && player.isDrifting && player.slipAngle > 0.25 && distToPlayer < 165 && cop.z <= 4) {
-          const copVelAngle = Math.atan2(cop.vy, cop.vx);
-          const headingMismatch = Math.abs(normalizeAngle(copVelAngle - player.angle));
-          if (headingMismatch > 0.62) {
-            cop.jukedCooldown = 1.75;
-            cop.spinRate = (Math.random() < 0.5 ? 1 : -1) * 5.2;
-            runStats.evadedCount++;
-            runStats.jukedCount++;
-            const bonus = 35;
-            saveState.cash += bonus;
-            runStats.cashEarned += bonus;
-            persistSave();
-            sfx.playJuke();
-            spawnPopup(cop.x, cop.y - 24, `JUKED! +$${bonus}`, '#38bdf8');
-          }
-        }
-      }
-
-      cop.x += cop.vx * dt;
-      cop.y += cop.vy * dt;
-
-      // Police Z-Axis Ramp Jumps (Cops can fly off ramps too!)
-      if (cop.z > 0 || cop.vz > 0) {
-        cop.z += cop.vz * dt;
-        cop.vz -= 640 * dt;
-        if (cop.z <= 0) {
-          cop.z = 0;
-          cop.vz = 0;
-        }
-      } else if (cop.rampCooldown <= 0) {
-        for (const ramp of ramps) {
-          const dx = cop.x - ramp.x;
-          const dy = cop.y - ramp.y;
-          const rCos = Math.cos(-ramp.angle);
-          const rSin = Math.sin(-ramp.angle);
-          const localX = dx * rCos - dy * rSin;
-          const localY = dx * rSin + dy * rCos;
-          if (Math.abs(localX) < ramp.length * 0.5 && Math.abs(localY) < ramp.width * 0.54) {
-            cop.vz = 250;
-            cop.z = 4;
-            cop.rampCooldown = 0.8;
-            break;
-          }
-        }
-      }
-
-      // Cop vs Roundabout Rock Island Collision -> Wrecked for $50 Bounty!
-      let copWrecked = false;
-      if (cop.z < 24) {
-        for (const obs of obstacles) {
-          const dx = cop.x - obs.x;
-          const dy = cop.y - obs.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < obs.radius + 17) {
-            copWrecked = true;
-            for (let k = 0; k < 16; k++) {
-              const a = Math.random() * Math.PI * 2;
-              const spd = 40 + Math.random() * 140;
-              spawnParticle(
-                cop.x, cop.y, 6,
-                Math.cos(a) * spd, Math.sin(a) * spd, 40 + Math.random() * 60,
-                5, 16, k % 2 === 0 ? '#f97316' : '#334155', 0.55, 0.85
-              );
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
             }
-            if (!isDemo) {
-              runStats.evadedCount++;
-              const bounty = 50;
-              saveState.cash += bounty;
-              runStats.cashEarned += bounty;
-              persistSave();
-              sfx.playCrash();
-              camera.shake = Math.max(camera.shake, 7);
-              spawnPopup(cop.x, cop.y - 24, `WRECKED! +$${bounty}`, '#fbbf24');
-            }
-            cops.splice(i, 1);
-            // Maintain active pursuit pressure by scheduling a fresh interceptor
-            spawnCop(780);
-            break;
-          }
         }
-      }
-      if (copWrecked) continue;
 
-      // Cop vs Cop Soft Separation
-      for (let j = i - 1; j >= 0; j--) {
-        const other = cops[j];
-        if (Math.abs(cop.z - other.z) > 20) continue;
-        const dx = cop.x - other.x;
-        const dy = cop.y - other.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 36 && d > 0.001) {
-          const push = (36 - d) * 0.5;
-          const nx = dx / d;
-          const ny = dy / d;
-          cop.x += nx * push;
-          cop.y += ny * push;
-          other.x -= nx * push;
-          other.y -= ny * push;
-        }
-      }
+        playTone(freq, endFreq, duration, type = 'square', gainVal = 0.12, delay = 0) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
 
-      // Grounded Police Impact on Player -> 5-Hit Bust System
-      if (!isDemo && Math.abs(player.z - cop.z) < 20) {
-        const dx = player.x - cop.x;
-        const dy = player.y - cop.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 36 && dist > 0.001) {
-          const nx = dx / dist;
-          const ny = dy / dist;
-          // Physical knockback separation
-          player.x += nx * (38 - dist);
-          player.y += ny * (38 - dist);
-          player.vx += nx * 135;
-          player.vy += ny * 135;
-          cop.vx -= nx * 145;
-          cop.vy -= ny * 145;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
 
-          if (player.hitCooldown <= 0) {
-            player.hits++;
-            player.hitCooldown = 0.85;
-            camera.shake = 11;
-            sfx.playCrash();
-            spawnPopup(player.x, player.y - 30, `HIT ${player.hits} / ${player.maxHits}!`, '#ef4444');
-
-            for (let k = 0; k < 12; k++) {
-              const a = Math.random() * Math.PI * 2;
-              spawnParticle(
-                player.x, player.y, 8,
-                Math.cos(a) * 120, Math.sin(a) * 120, 35,
-                3, 8, '#facc15', 0.35, 0.9
-              );
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq !== freq) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
             }
 
-            if (player.hits >= player.maxHits) {
-              triggerGameOver();
-              return;
-            }
-          }
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
         }
-      }
+
+        playHop(combo = 1) {
+            const pitchBoost = Math.min(combo * 24, 240);
+            this.playTone(260 + pitchBoost, 520 + pitchBoost, 0.09, 'triangle', 0.14);
+        }
+
+        playCoin() {
+            this.playTone(987.77, 987.77, 0.07, 'square', 0.1, 0);
+            this.playTone(1318.51, 1318.51, 0.16, 'square', 0.1, 0.06);
+        }
+
+        playPowerup() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, i) => this.playTone(n, n * 1.05, 0.12, 'triangle', 0.13, i * 0.055));
+        }
+
+        playSuperDash() {
+            this.playTone(180, 960, 0.28, 'sawtooth', 0.18, 0);
+            this.playTone(360, 1280, 0.28, 'square', 0.12, 0.04);
+        }
+
+        playShieldBreak() {
+            this.playTone(600, 140, 0.25, 'sawtooth', 0.18);
+        }
+
+        playTrainBell() {
+            this.playTone(1480, 1460, 0.12, 'sine', 0.09, 0);
+            this.playTone(1480, 1460, 0.12, 'sine', 0.09, 0.16);
+        }
+
+        playTrainPass() {
+            this.playTone(110, 55, 0.55, 'sawtooth', 0.16);
+        }
+
+        playSplat() {
+            this.playTone(190, 38, 0.32, 'sawtooth', 0.22);
+            this.playTone(120, 30, 0.35, 'square', 0.18);
+        }
+
+        playSplash() {
+            this.playTone(420, 95, 0.35, 'sine', 0.2);
+            this.playTone(280, 70, 0.4, 'triangle', 0.15, 0.05);
+        }
+
+        playGachaSpin() {
+            for (let i = 0; i < 8; i++) {
+                this.playTone(300 + i * 75, 340 + i * 75, 0.06, 'square', 0.09, i * 0.055);
+            }
+        }
     }
 
-    // 10. Update Object-Pooled Particles, Skids & Popups
-    for (const p of particlePool.pool) {
-      if (!p.active) continue;
-      p.life += dt;
-      if (p.life >= p.maxLife) {
-        p.active = false;
-        continue;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.z = Math.max(0, p.z + p.vz * dt);
+    const sfx = new SoundEngine();
+
+    /* ========================================================================
+       SECTION 2: OBJECT POOLING SYSTEM (Zero-GC Stutter Architecture)
+       ======================================================================== */
+    class ObjectPool {
+        constructor(factoryFn, resetFn, initialSize = 64) {
+            this.factoryFn = factoryFn;
+            this.resetFn = resetFn;
+            this.active = [];
+            this.free = [];
+            for (let i = 0; i < initialSize; i++) {
+                this.free.push(this.factoryFn());
+            }
+        }
+
+        acquire(...args) {
+            const obj = this.free.length > 0 ? this.free.pop() : this.factoryFn();
+            this.resetFn(obj, ...args);
+            this.active.push(obj);
+            return obj;
+        }
+
+        releaseIndex(index) {
+            const obj = this.active[index];
+            const last = this.active.pop();
+            if (index < this.active.length) {
+                this.active[index] = last;
+            }
+            this.free.push(obj);
+        }
+
+        clear() {
+            while (this.active.length > 0) {
+                this.free.push(this.active.pop());
+            }
+        }
     }
 
-    for (const s of skidPool.pool) {
-      if (!s.active) continue;
-      s.life += dt;
-      if (s.life >= s.maxLife) s.active = false;
-    }
-
-    for (const pop of popupPool.pool) {
-      if (!pop.active) continue;
-      pop.life += dt;
-      if (pop.life >= pop.maxLife) {
-        pop.active = false;
-        continue;
-      }
-      pop.y += pop.vy * dt;
-    }
-
-    // 11. Smooth Camera Follow with Velocity Look-Ahead & Trauma Shake
-    const lookAheadX = player.x + player.vx * 0.24;
-    const lookAheadY = player.y + player.vy * 0.24;
-    const camBlend = 1 - Math.exp(-8.5 * dt);
-    camera.x += (lookAheadX - camera.x) * camBlend;
-    camera.y += (lookAheadY - camera.y) * camBlend;
-    if (camera.shake > 0) {
-      camera.shake = Math.max(0, camera.shake - 28 * dt);
-    }
-  }
-
-  // ==========================================================================
-  // 7. 2.5D STACKED-LAYER ISOMETRIC VEHICLE & WORLD RENDERER
-  // ==========================================================================
-  function drawAsphaltBackground() {
-    ctx.save();
-    const offsetX = -(camera.x % 256);
-    const offsetY = -(camera.y % 256);
-    ctx.translate(offsetX, offsetY);
-    ctx.fillStyle = asphaltPattern;
-    ctx.fillRect(-256, -256, viewW + 512, viewH + 512);
-    ctx.restore();
-  }
-
-  function drawSkidMarks() {
-    const cullW = viewW * 0.6;
-    const cullH = viewH * 0.6;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 4.2;
-    for (const s of skidPool.pool) {
-      if (!s.active) continue;
-      if (Math.abs(s.x1 - camera.x) > cullW || Math.abs(s.y1 - camera.y) > cullH) continue;
-      const remain = 1 - s.life / s.maxLife;
-      ctx.strokeStyle = `rgba(15, 23, 42, ${s.alpha * remain})`;
-      ctx.beginPath();
-      ctx.moveTo(s.x1, s.y1);
-      ctx.lineTo(s.x2, s.y2);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawRamps() {
-    const cullW = viewW * 0.65;
-    const cullH = viewH * 0.65;
-    for (const ramp of ramps) {
-      if (Math.abs(ramp.x - camera.x) > cullW || Math.abs(ramp.y - camera.y) > cullH) continue;
-      ctx.save();
-      ctx.translate(ramp.x, ramp.y);
-      ctx.rotate(ramp.angle);
-
-      const hw = ramp.length * 0.5;
-      const hh = ramp.width * 0.5;
-
-      // Ground drop shadow
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
-      ctx.beginPath();
-      ctx.roundRect(-hw + 6, -hh + 8, ramp.length, ramp.width, 8);
-      ctx.fill();
-
-      // Ramp steel deck gradient
-      const grad = ctx.createLinearGradient(-hw, 0, hw, 0);
-      grad.addColorStop(0, '#475569');
-      grad.addColorStop(0.55, '#f59e0b');
-      grad.addColorStop(1, '#fef08a');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(-hw, -hh, ramp.length, ramp.width, 8);
-      ctx.fill();
-
-      // High-contrast hazard chevrons
-      ctx.fillStyle = '#0f172a';
-      for (let x = -hw + 14; x < hw - 14; x += 24) {
-        ctx.beginPath();
-        ctx.moveTo(x, -hh + 6);
-        ctx.lineTo(x + 12, 0);
-        ctx.lineTo(x, hh - 6);
-        ctx.lineTo(x + 8, hh - 6);
-        ctx.lineTo(x + 20, 0);
-        ctx.lineTo(x + 8, -hh + 6);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-hw + 2, -hh + 2, ramp.length - 4, ramp.width - 4);
-      ctx.restore();
-    }
-  }
-
-  function drawObstacles() {
-    const cullW = viewW * 0.65;
-    const cullH = viewH * 0.65;
-    for (const obs of obstacles) {
-      if (Math.abs(obs.x - camera.x) > cullW || Math.abs(obs.y - camera.y) > cullH) continue;
-      ctx.save();
-      ctx.translate(obs.x, obs.y);
-
-      // Outer painted roundabout traffic ring
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.48)';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.ringRadius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Cross spokes
-      ctx.lineWidth = 10;
-      for (let k = 0; k < 4; k++) {
-        const a = obs.rot + (k * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * obs.radius, Math.sin(a) * obs.radius);
-        ctx.lineTo(Math.cos(a) * obs.ringRadius, Math.sin(a) * obs.ringRadius);
-        ctx.stroke();
-      }
-
-      // Concrete curb base + shadow
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-      ctx.beginPath();
-      ctx.arc(6, 9, obs.radius + 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.radius + 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Multi-layered stylized mossy boulder island
-      ctx.fillStyle = '#475569';
-      ctx.beginPath();
-      ctx.arc(0, -2, obs.radius - 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#65a30d';
-      ctx.beginPath();
-      ctx.arc(-4, -6, obs.radius * 0.72, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#84cc16';
-      ctx.beginPath();
-      ctx.arc(-8, -10, obs.radius * 0.44, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-  }
-
-  function drawPickups() {
-    const cullW = viewW * 0.6;
-    const cullH = viewH * 0.6;
-    for (const p of pickupPool.pool) {
-      if (!p.active) continue;
-      if (Math.abs(p.x - camera.x) > cullW || Math.abs(p.y - camera.y) > cullH) continue;
-      const bob = Math.sin(p.bobPhase) * 4;
-      ctx.save();
-      ctx.translate(p.x, p.y + bob);
-
-      // Ground shadow
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(0, 12 - bob, 14, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Emerald cash stack
-      ctx.fillStyle = '#059669';
-      ctx.beginPath();
-      ctx.roundRect(-14, -9, 28, 18, 5);
-      ctx.fill();
-
-      ctx.fillStyle = '#34d399';
-      ctx.beginPath();
-      ctx.roundRect(-14, -12, 28, 16, 5);
-      ctx.fill();
-
-      ctx.strokeStyle = '#ecfdf5';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-11, -9, 22, 10);
-
-      ctx.fillStyle = '#064e3b';
-      ctx.font = '900 11px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('$', 0, -4);
-
-      ctx.restore();
-    }
-  }
-
-  function drawVehicle25D(targetCtx, x, y, z, angle, opts) {
-    const {
-      isCop = false,
-      color = '#ef4444',
-      accent = '#1e293b',
-      stripe = null,
-      bodyKit = 'muscle',
-      sirenPhase = 0,
-      isSurging = false,
-      flashAlpha = 1
-    } = opts;
-
-    const elevScale = 1 + Math.min(0.48, z * 0.0042);
-
-    // 1. Grounded Shadow (Separates cleanly when airborne on Z-axis!)
-    targetCtx.save();
-    targetCtx.translate(x + z * 0.42, y + z * 0.58 + 5);
-    targetCtx.rotate(angle);
-    targetCtx.fillStyle = `rgba(2, 6, 23, ${Math.max(0.18, 0.46 - z * 0.0025)})`;
-    targetCtx.beginPath();
-    targetCtx.roundRect(-27, -15, 54, 30, 8);
-    targetCtx.fill();
-    targetCtx.restore();
-
-    // 2. Elevated Vehicle Body
-    targetCtx.save();
-    targetCtx.translate(x, y - z * 0.85);
-    targetCtx.rotate(angle);
-    targetCtx.scale(elevScale, elevScale);
-    if (flashAlpha < 1) targetCtx.globalAlpha = flashAlpha;
-
-    // Headlight cones
-    const beamGrad = targetCtx.createLinearGradient(22, 0, 125, 0);
-    beamGrad.addColorStop(0, 'rgba(254, 249, 195, 0.34)');
-    beamGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
-    targetCtx.fillStyle = beamGrad;
-    targetCtx.beginPath();
-    targetCtx.moveTo(22, -10);
-    targetCtx.lineTo(125, -36);
-    targetCtx.lineTo(125, 36);
-    targetCtx.lineTo(22, 10);
-    targetCtx.closePath();
-    targetCtx.fill();
-
-    // Interceptor Turbo Exhaust Flames when surging on screen
-    if (isCop && isSurging) {
-      const flicker = 12 + Math.sin(sirenPhase * 4) * 5;
-      targetCtx.fillStyle = '#38bdf8';
-      targetCtx.beginPath();
-      targetCtx.moveTo(-25, -8);
-      targetCtx.lineTo(-25 - flicker, -6);
-      targetCtx.lineTo(-25, -4);
-      targetCtx.moveTo(-25, 8);
-      targetCtx.lineTo(-25 - flicker, 6);
-      targetCtx.lineTo(-25, 4);
-      targetCtx.fill();
-    }
-
-    // 4 Rubber Wheels
-    targetCtx.fillStyle = '#09090b';
-    targetCtx.fillRect(-19, -16, 11, 4);
-    targetCtx.fillRect(-19, 12, 11, 4);
-    targetCtx.fillRect(10, -16, 11, 4);
-    targetCtx.fillRect(10, 12, 11, 4);
-
-    // Lower Chassis Skirt (2.5D Depth Layer)
-    targetCtx.fillStyle = '#0f172a';
-    targetCtx.beginPath();
-    targetCtx.roundRect(-25, -14, 50, 28, 7);
-    targetCtx.fill();
-
-    // Main Painted Body Shell
-    targetCtx.fillStyle = isCop ? '#1e293b' : color;
-    targetCtx.beginPath();
-    targetCtx.roundRect(-24, -13, 48, 26, 6);
-    targetCtx.fill();
-
-    if (isCop) {
-      // Police White Doors & Roof Contrast
-      targetCtx.fillStyle = '#f8fafc';
-      targetCtx.fillRect(-10, -12.5, 21, 25);
-    } else {
-      // Custom Racing Stripe
-      if (stripe) {
-        targetCtx.fillStyle = stripe;
-        targetCtx.fillRect(-23, -3.5, 46, 7);
-      }
-      // Body Kit Details (Hood Scoop or Rear Wing)
-      if (bodyKit === 'muscle' || bodyKit === 'baja') {
-        targetCtx.fillStyle = accent;
-        targetCtx.beginPath();
-        targetCtx.roundRect(7, -5, 11, 10, 2);
-        targetCtx.fill();
-      }
-      if (bodyKit === 'jdm' || bodyKit === 'super' || bodyKit === 'hyper' || bodyKit === 'rally') {
-        targetCtx.fillStyle = accent;
-        targetCtx.fillRect(-25, -13.5, 4.5, 27);
-      }
-    }
-
-    // Cabin Windshield & Rear Glass
-    targetCtx.fillStyle = '#1d4ed8';
-    targetCtx.beginPath();
-    targetCtx.roundRect(-12, -10.5, 23, 21, 4);
-    targetCtx.fill();
-
-    // Front Windshield Glare
-    targetCtx.fillStyle = '#60a5fa';
-    targetCtx.beginPath();
-    targetCtx.moveTo(4, -9.5);
-    targetCtx.lineTo(10.5, -8.5);
-    targetCtx.lineTo(10.5, 8.5);
-    targetCtx.lineTo(4, 9.5);
-    targetCtx.closePath();
-    targetCtx.fill();
-
-    // Roof Panel (Top 2.5D Stack Layer)
-    targetCtx.fillStyle = isCop ? '#f1f5f9' : color;
-    targetCtx.beginPath();
-    targetCtx.roundRect(-9, -8.5, 13, 17, 3);
-    targetCtx.fill();
-
-    // Police Red/Blue Strobing Lightbar & Roof Glow
-    if (isCop) {
-      const redActive = Math.sin(sirenPhase) >= 0;
-      targetCtx.fillStyle = redActive ? '#ef4444' : '#7f1d1d';
-      targetCtx.fillRect(-3, -8.5, 4.5, 8.5);
-      targetCtx.fillStyle = !redActive ? '#3b82f6' : '#1e3a8a';
-      targetCtx.fillRect(-3, 0, 4.5, 8.5);
-
-      // Bloom halo
-      targetCtx.fillStyle = redActive ? 'rgba(239, 68, 68, 0.32)' : 'rgba(59, 130, 246, 0.32)';
-      targetCtx.beginPath();
-      targetCtx.arc(-1, redActive ? -4 : 4, 18, 0, Math.PI * 2);
-      targetCtx.fill();
-    }
-
-    // Headlights & Taillights
-    targetCtx.fillStyle = '#fef08a';
-    targetCtx.fillRect(22, -10.5, 2.5, 5);
-    targetCtx.fillRect(22, 5.5, 2.5, 5);
-
-    targetCtx.fillStyle = '#ef4444';
-    targetCtx.fillRect(-24.5, -10.5, 2, 5);
-    targetCtx.fillRect(-24.5, 5.5, 2, 5);
-
-    targetCtx.restore();
-  }
-
-  function drawParticlesAndPopups() {
-    const cullW = viewW * 0.6;
-    const cullH = viewH * 0.6;
-
-    for (const p of particlePool.pool) {
-      if (!p.active) continue;
-      if (Math.abs(p.x - camera.x) > cullW || Math.abs(p.y - camera.y) > cullH) continue;
-      const t = p.life / p.maxLife;
-      const r = p.size + (p.endSize - p.size) * t;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.alpha * (1 - t));
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - p.z * 0.85, Math.max(0.5, r), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.save();
-    ctx.font = '900 15px "Chakra Petch", sans-serif';
-    ctx.textAlign = 'center';
-    for (const pop of popupPool.pool) {
-      if (!pop.active) continue;
-      const t = pop.life / pop.maxLife;
-      ctx.globalAlpha = Math.max(0, 1 - t * t);
-      ctx.fillStyle = '#020617';
-      ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
-      ctx.fillStyle = pop.color;
-      ctx.fillText(pop.text, pop.x, pop.y);
-    }
-    ctx.restore();
-  }
-
-  function drawOffscreenCopIndicators() {
-    if (gameMode !== 'PLAYING') return;
-    const pad = 34;
-    const hw = viewW * 0.5 - pad;
-    const hh = viewH * 0.5 - pad;
-
-    for (const cop of cops) {
-      const dx = cop.x - camera.x;
-      const dy = cop.y - camera.y;
-      if (Math.abs(dx) <= hw && Math.abs(dy) <= hh) continue;
-
-      const angle = Math.atan2(dy, dx);
-      const scale = Math.min(hw / Math.max(1, Math.abs(Math.cos(angle))), hh / Math.max(1, Math.abs(Math.sin(angle))));
-      const ix = viewW * 0.5 + Math.cos(angle) * scale;
-      const iy = viewH * 0.5 + Math.sin(angle) * scale;
-
-      ctx.save();
-      ctx.translate(ix, iy);
-      ctx.rotate(angle);
-      ctx.fillStyle = Math.sin(cop.sirenPhase) >= 0 ? '#ef4444' : '#3b82f6';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(11, 0);
-      ctx.lineTo(-8, -7);
-      ctx.lineTo(-4, 0);
-      ctx.lineTo(-8, 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  function renderFrame() {
-    drawAsphaltBackground();
-
-    ctx.save();
-    const shakeX = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
-    const shakeY = camera.shake > 0 ? (Math.random() - 0.5) * camera.shake : 0;
-    ctx.translate(viewW * 0.5 - camera.x + shakeX, viewH * 0.5 - camera.y + shakeY);
-
-    drawSkidMarks();
-    drawRamps();
-    drawObstacles();
-    drawPickups();
-
-    // Depth-sort vehicles by Z-elevation so airborne cars cleanly fly over grounded cruisers
-    const stats = getCarStats();
-    const flashAlpha = (player.hitCooldown > 0 && Math.floor(player.hitCooldown * 18) % 2 === 0) ? 0.45 : 1;
-
-    const renderList = [
-      {
-        z: player.z,
-        draw: () => drawVehicle25D(ctx, player.x, player.y, player.z, player.angle, {
-          isCop: false,
-          color: stats.car.color,
-          accent: stats.car.accent,
-          stripe: stats.car.stripe,
-          bodyKit: stats.car.bodyKit,
-          flashAlpha
-        })
-      }
+    /* ========================================================================
+       SECTION 3: HERO ROSTER & PERSISTENT STORAGE
+       ======================================================================== */
+    const CHARACTERS = [
+        {
+            id: 'chicken',
+            name: 'CLASSIC CHICKEN',
+            perk: 'Balanced Hopper • 1.0x Dash Charge',
+            bodyColor: '#ffffff',
+            accentColor: '#ff3838',
+            beakColor: '#fbc531',
+            dashMult: 1.0,
+            magnetBonus: 0,
+            startShield: false
+        },
+        {
+            id: 'cyberduck',
+            name: 'CYBER DUCK',
+            perk: '+35% Faster Super-Dash Fever Charge',
+            bodyColor: '#00f2fe',
+            accentColor: '#ff007f',
+            beakColor: '#fff200',
+            dashMult: 1.35,
+            magnetBonus: 0,
+            startShield: false
+        },
+        {
+            id: 'samuraicat',
+            name: 'SAMURAI CAT',
+            perk: 'Starts Every Run With a Shield Helmet!',
+            bodyColor: '#2f3640',
+            accentColor: '#e84118',
+            beakColor: '#fbc531',
+            dashMult: 1.1,
+            magnetBonus: 0,
+            startShield: true
+        },
+        {
+            id: 'astropug',
+            name: 'ASTRO PUG',
+            perk: '+2 Tile Passive Coin Magnet Aura',
+            bodyColor: '#eccc68',
+            accentColor: '#70a1ff',
+            beakColor: '#2f3542',
+            dashMult: 1.05,
+            magnetBonus: 2.2,
+            startShield: false
+        },
+        {
+            id: 'golddragon',
+            name: 'GOLDEN DRAGON',
+            perk: '2x Coin Value + Neon Trail!',
+            bodyColor: '#fbc531',
+            accentColor: '#ff3838',
+            beakColor: '#ffffff',
+            dashMult: 1.25,
+            magnetBonus: 1.0,
+            startShield: true,
+            coinMult: 2
+        }
     ];
 
-    for (const cop of cops) {
-      renderList.push({
-        z: cop.z,
-        draw: () => drawVehicle25D(ctx, cop.x, cop.y, cop.z, cop.angle, {
-          isCop: true,
-          sirenPhase: cop.sirenPhase,
-          isSurging: cop.isSurging
-        })
-      });
-    }
-
-    renderList.sort((a, b) => a.z - b.z);
-    for (const item of renderList) item.draw();
-
-    drawParticlesAndPopups();
-    ctx.restore();
-
-    drawOffscreenCopIndicators();
-  }
-
-  // ==========================================================================
-  // 8. INTERACTIVE 360-DEGREE GARAGE TURNTABLE & UPGRADE SYSTEM
-  // ==========================================================================
-  const garagePreviewCanvas = document.getElementById('garagePreviewCanvas');
-  const gpCtx = garagePreviewCanvas.getContext('2d');
-  gpCtx.imageSmoothingEnabled = true;
-  gpCtx.imageSmoothingQuality = 'high';
-
-  let inspectedCarId = saveState.selectedCar;
-  let previewAngle = -0.55;
-  let previewSpinVelocity = 0.85;
-  let isDraggingTurntable = false;
-  let lastDragX = 0;
-
-  garagePreviewCanvas.addEventListener('mousedown', (e) => {
-    isDraggingTurntable = true;
-    lastDragX = e.clientX;
-  });
-  window.addEventListener('mousemove', (e) => {
-    if (!isDraggingTurntable) return;
-    const dx = e.clientX - lastDragX;
-    lastDragX = e.clientX;
-    previewAngle += dx * 0.015;
-    previewSpinVelocity = dx * 0.12;
-  });
-  window.addEventListener('mouseup', () => {
-    isDraggingTurntable = false;
-  });
-
-  garagePreviewCanvas.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 0) {
-      isDraggingTurntable = true;
-      lastDragX = e.touches[0].clientX;
-    }
-  }, { passive: true });
-  garagePreviewCanvas.addEventListener('touchmove', (e) => {
-    if (!isDraggingTurntable || e.touches.length === 0) return;
-    const dx = e.touches[0].clientX - lastDragX;
-    lastDragX = e.touches[0].clientX;
-    previewAngle += dx * 0.015;
-    previewSpinVelocity = dx * 0.12;
-  }, { passive: true });
-  garagePreviewCanvas.addEventListener('touchend', () => {
-    isDraggingTurntable = false;
-  });
-
-  function renderGarageTurntable(dt) {
-    if (!isDraggingTurntable) {
-      previewAngle += previewSpinVelocity * dt;
-      // Smoothly ease back to steady 360 showroom spin
-      previewSpinVelocity += (0.85 - previewSpinVelocity) * (1 - Math.exp(-3.5 * dt));
-    }
-
-    const w = garagePreviewCanvas.width;
-    const h = garagePreviewCanvas.height;
-    gpCtx.clearRect(0, 0, w, h);
-
-    // Showroom radial spotlight & glowing turntable ring
-    const spot = gpCtx.createRadialGradient(w * 0.5, h * 0.58, 12, w * 0.5, h * 0.58, 185);
-    spot.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
-    spot.addColorStop(0.65, 'rgba(14, 165, 233, 0.07)');
-    spot.addColorStop(1, 'rgba(15, 23, 42, 0)');
-    gpCtx.fillStyle = spot;
-    gpCtx.fillRect(0, 0, w, h);
-
-    gpCtx.save();
-    gpCtx.translate(w * 0.5, h * 0.62);
-    gpCtx.scale(1, 0.42);
-    gpCtx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
-    gpCtx.lineWidth = 4;
-    gpCtx.beginPath();
-    gpCtx.arc(0, 0, 145, 0, Math.PI * 2);
-    gpCtx.stroke();
-
-    gpCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-    gpCtx.lineWidth = 2;
-    gpCtx.beginPath();
-    gpCtx.arc(0, 0, 112, 0, Math.PI * 2);
-    gpCtx.stroke();
-    gpCtx.restore();
-
-    // Render inspected car scaled up on the turntable
-    const car = CAR_CATALOG.find(c => c.id === inspectedCarId) || CAR_CATALOG[0];
-    gpCtx.save();
-    gpCtx.translate(w * 0.5, h * 0.52);
-    gpCtx.scale(3.15, 3.15);
-    drawVehicle25D(gpCtx, 0, 0, 2, previewAngle, {
-      isCop: false,
-      color: car.color,
-      accent: car.accent,
-      stripe: car.stripe,
-      bodyKit: car.bodyKit
-    });
-    gpCtx.restore();
-  }
-
-  function renderGarage() {
-    document.getElementById('garageCash').textContent = `$${saveState.cash}`;
-    document.getElementById('garageUnlockedCount').textContent = `${saveState.unlockedCars.length} / ${CAR_CATALOG.length} Unlocked`;
-
-    const inspectedCar = CAR_CATALOG.find(c => c.id === inspectedCarId) || CAR_CATALOG[0];
-    const isUnlocked = saveState.unlockedCars.includes(inspectedCar.id);
-    const isEquipped = saveState.selectedCar === inspectedCar.id;
-
-    document.getElementById('previewCarClass').textContent = inspectedCar.classLabel;
-    document.getElementById('previewCarTagline').textContent = inspectedCar.tagline;
-    document.getElementById('tuningCarTitle').textContent = inspectedCar.name;
-
-    const statusBadge = document.getElementById('previewStatusBadge');
-    const actionBtn = document.getElementById('previewActionBtn');
-    if (isEquipped) {
-      statusBadge.textContent = 'Live Turntable • Equipped';
-      statusBadge.className = 'uppercase tracking-wider text-sky-400';
-      actionBtn.textContent = 'EQUIPPED';
-      actionBtn.className = 'px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/60 font-racing font-bold text-[10px] text-sky-300 uppercase tracking-wider shrink-0 cursor-default';
-    } else if (isUnlocked) {
-      statusBadge.textContent = 'Live Turntable • Owned';
-      statusBadge.className = 'uppercase tracking-wider text-emerald-400';
-      actionBtn.textContent = 'EQUIP RIDE';
-      actionBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 font-racing font-bold text-[10px] text-slate-950 uppercase tracking-wider shrink-0 transition cursor-pointer';
-    } else {
-      statusBadge.textContent = `Live Turntable • Locked ($${inspectedCar.cost})`;
-      statusBadge.className = 'uppercase tracking-wider text-amber-400';
-      actionBtn.textContent = `BUY • $${inspectedCar.cost}`;
-      actionBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 font-racing font-bold text-[10px] text-slate-950 uppercase tracking-wider shrink-0 transition cursor-pointer';
-    }
-
-    actionBtn.onclick = () => {
-      if (isEquipped) return;
-      if (isUnlocked) {
-        saveState.selectedCar = inspectedCar.id;
-        persistSave();
-        sfx.playCash();
-        renderGarage();
-        updateStartScreenUI();
-      } else if (saveState.cash >= inspectedCar.cost) {
-        saveState.cash -= inspectedCar.cost;
-        saveState.unlockedCars.push(inspectedCar.id);
-        saveState.selectedCar = inspectedCar.id;
-        persistSave();
-        sfx.playCash();
-        document.getElementById('garageFeedback').textContent = `Unlocked & Equipped ${inspectedCar.name}!`;
-        renderGarage();
-        updateStartScreenUI();
-      } else {
-        document.getElementById('garageFeedback').textContent = `Need $${inspectedCar.cost - saveState.cash} more cash!`;
-      }
+    const SAVE_KEY = 'crossy_overdrive_save_v1';
+    let saveData = {
+        bestScore: 0,
+        coins: 120,
+        unlocked: ['chicken'],
+        selected: 'chicken'
     };
 
-    // Build 3 Performance Tuning Cards for the inspected car
-    const upgradeGrid = document.getElementById('upgradeGrid');
-    upgradeGrid.innerHTML = '';
-    const upgLevels = saveState.upgrades[inspectedCar.id] || { speed: 1, turn: 1, drift: 1 };
-
-    for (const spec of UPGRADE_SPECS) {
-      const lvl = upgLevels[spec.key] || 1;
-      const isMax = lvl >= spec.maxLvl;
-      const cost = spec.baseCost + (lvl - 1) * spec.stepCost;
-
-      const textColor = spec.accent === 'sky' ? 'text-sky-400' : (spec.accent === 'amber' ? 'text-amber-400' : 'text-emerald-400');
-      const barColor = spec.accent === 'sky' ? 'bg-sky-400' : (spec.accent === 'amber' ? 'bg-amber-400' : 'bg-emerald-400');
-
-      const card = document.createElement('div');
-      card.className = 'rounded-xl bg-slate-900/95 border border-slate-800 p-3 flex flex-col justify-between gap-2';
-
-      let pipsHtml = '';
-      for (let p = 1; p <= spec.maxLvl; p++) {
-        pipsHtml += `<span class="h-1.5 flex-1 rounded-full ${p <= lvl ? barColor : 'bg-slate-800'}"></span>`;
-      }
-
-      card.innerHTML = `
-        <div>
-          <div class="flex items-center justify-between">
-            <span class="font-racing font-bold text-xs ${textColor}">${spec.label}</span>
-            <span class="text-[11px] font-black text-slate-300">LV.${lvl}/${spec.maxLvl}</span>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-0.5">${spec.desc}</div>
-          <div class="flex gap-1 mt-2">${pipsHtml}</div>
-        </div>
-        <button class="upg-btn w-full py-1.5 rounded-lg font-racing font-bold text-xs uppercase tracking-wider transition ${
-          !isUnlocked
-            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-            : isMax
-              ? 'bg-slate-800 text-emerald-400 cursor-default'
-              : 'bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer'
-        }">
-          ${!isUnlocked ? 'UNLOCK CAR FIRST' : (isMax ? 'MAXED OUT' : `UPGRADE • $${cost}`)}
-        </button>
-      `;
-
-      const btn = card.querySelector('.upg-btn');
-      btn.addEventListener('click', () => {
-        if (!isUnlocked || isMax) return;
-        if (saveState.cash >= cost) {
-          saveState.cash -= cost;
-          saveState.upgrades[inspectedCar.id][spec.key] = lvl + 1;
-          persistSave();
-          sfx.playCash();
-          document.getElementById('garageFeedback').textContent = `${spec.label} upgraded to LV.${lvl + 1}!`;
-          renderGarage();
-          updateStartScreenUI();
-        } else {
-          document.getElementById('garageFeedback').textContent = `Need $${cost - saveState.cash} more for ${spec.label}!`;
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            saveData = { ...saveData, ...parsed };
         }
-      });
+    } catch (e) { /* Ignore storage restrictions */ }
 
-      upgradeGrid.appendChild(card);
+    function persistSave() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch (e) { /* Ignore */ }
     }
 
-    // Build 10-Car Grid
-    const carGrid = document.getElementById('carGrid');
-    carGrid.innerHTML = '';
-
-    CAR_CATALOG.forEach((car, idx) => {
-      const unlocked = saveState.unlockedCars.includes(car.id);
-      const equipped = saveState.selectedCar === car.id;
-      const inspecting = inspectedCarId === car.id;
-
-      const card = document.createElement('div');
-      card.className = `rounded-2xl p-3 border-2 transition cursor-pointer flex flex-col justify-between gap-2 ${
-        inspecting
-          ? 'bg-slate-800/95 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.22)]'
-          : 'bg-slate-950/90 border-slate-800 hover:border-slate-600'
-      }`;
-
-      card.innerHTML = `
-        <div>
-          <div class="flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-black text-slate-500">#${idx + 1}</span>
-              <span class="w-4 h-2.5 rounded-sm border border-white/30" style="background:${car.color}"></span>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
-              equipped
-                ? 'bg-sky-500 text-slate-950'
-                : unlocked
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-            }">
-              ${equipped ? 'EQUIPPED' : (unlocked ? 'OWNED' : `$${car.cost}`)}
-            </span>
-          </div>
-          <div class="font-racing font-bold text-xs text-white mt-1.5 truncate">${car.name}</div>
-          <div class="text-[10px] font-bold text-slate-400 uppercase">${car.classLabel}</div>
-
-          <div class="mt-2 space-y-1 text-[9px] font-bold text-slate-400">
-            <div class="flex items-center gap-1.5">
-              <span class="w-6">SPD</span>
-              <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full bg-sky-400" style="width:${car.statBars[0]}%"></div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-6">TRN</span>
-              <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full bg-amber-400" style="width:${car.statBars[1]}%"></div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="w-6">DRF</span>
-              <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full bg-emerald-400" style="width:${car.statBars[2]}%"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button class="card-action-btn w-full py-1.5 rounded-xl font-racing font-bold text-xs uppercase tracking-wider transition cursor-pointer ${
-          equipped
-            ? 'bg-slate-800 text-sky-300 border border-sky-500/40'
-            : unlocked
-              ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-        }">
-          ${equipped ? 'SELECTED' : (unlocked ? 'EQUIP' : `BUY • $${car.cost}`)}
-        </button>
-      `;
-
-      // Clicking anywhere on card immediately spins that car on the 360° turntable
-      card.addEventListener('click', () => {
-        inspectedCarId = car.id;
-        previewSpinVelocity = 2.6;
-        renderGarage();
-      });
-
-      const actionButton = card.querySelector('.card-action-btn');
-      actionButton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        inspectedCarId = car.id;
-        previewSpinVelocity = 2.6;
-        if (equipped) {
-          renderGarage();
-          return;
-        }
-        if (unlocked) {
-          saveState.selectedCar = car.id;
-          persistSave();
-          sfx.playCash();
-          renderGarage();
-          updateStartScreenUI();
-        } else if (saveState.cash >= car.cost) {
-          saveState.cash -= car.cost;
-          saveState.unlockedCars.push(car.id);
-          saveState.selectedCar = car.id;
-          persistSave();
-          sfx.playCash();
-          document.getElementById('garageFeedback').textContent = `Unlocked & Equipped ${car.name}!`;
-          renderGarage();
-          updateStartScreenUI();
-        } else {
-          document.getElementById('garageFeedback').textContent = `Need $${car.cost - saveState.cash} more to buy ${car.name}!`;
-          renderGarage();
-        }
-      });
-
-      carGrid.appendChild(card);
-    });
-  }
-
-  // ==========================================================================
-  // 9. UI CONTROLLERS, BANNERS & MODAL STATE TRANSITIONS
-  // ==========================================================================
-  const startScreen = document.getElementById('startScreen');
-  const hudOverlay = document.getElementById('hudOverlay');
-  const garageModal = document.getElementById('garageModal');
-  const pauseModal = document.getElementById('pauseModal');
-  const gameOverModal = document.getElementById('gameOverModal');
-
-  let bannerTimeoutId = null;
-
-  function showBanner(title, sub, bgClass = 'bg-red-600/90') {
-    const banner = document.getElementById('centerBanner');
-    const pill = document.getElementById('bannerPill');
-    document.getElementById('bannerTitle').textContent = title;
-    document.getElementById('bannerSub').textContent = sub;
-    pill.className = `px-6 py-2 rounded-2xl ${bgClass} border-2 border-white/80 shadow-2xl text-center backdrop-blur-md`;
-
-    banner.classList.remove('opacity-0', '-translate-y-4');
-    banner.classList.add('opacity-100', 'translate-y-0');
-
-    if (bannerTimeoutId) clearTimeout(bannerTimeoutId);
-    bannerTimeoutId = setTimeout(() => {
-      banner.classList.remove('opacity-100', 'translate-y-0');
-      banner.classList.add('opacity-0', '-translate-y-4');
-    }, 2400);
-  }
-
-  function updateStartScreenUI() {
-    const stats = getCarStats();
-    document.getElementById('menuBestTime').textContent = `${Math.floor(saveState.bestTime)}s`;
-    document.getElementById('menuCash').textContent = `$${saveState.cash}`;
-    document.getElementById('selectedCarSwatch').style.backgroundColor = stats.car.color;
-    document.getElementById('selectedCarName').textContent = stats.car.name;
-    document.getElementById('badgeSpeed').textContent = `LV.${stats.upg.speed}`;
-    document.getElementById('badgeTurn').textContent = `LV.${stats.upg.turn}`;
-    document.getElementById('badgeDrift').textContent = `LV.${stats.upg.drift}`;
-  }
-
-  function updateHUD() {
-    document.getElementById('hudTime').textContent = `${Math.floor(runStats.elapsed)}s`;
-    document.getElementById('hudCops').textContent = `${cops.length}`;
-    document.getElementById('hudWrecked').textContent = `${runStats.evadedCount}`;
-    document.getElementById('hudWaveNum').textContent = `LVL ${runStats.wave}`;
-    document.getElementById('hudWaveTimer').textContent = `${Math.max(0, runStats.waveTimer).toFixed(1)}s`;
-    document.getElementById('hudWaveNumMobile').textContent = `${runStats.wave}`;
-    document.getElementById('hudWaveTimerMobile').textContent = `${Math.ceil(Math.max(0, runStats.waveTimer))}s`;
-    document.getElementById('hudCash').textContent = `$${saveState.cash}`;
-
-    document.getElementById('hudHitsText').textContent = `${player.hits} / ${player.maxHits}`;
-    const pips = document.getElementById('hudHitPips').children;
-    const remaining = player.maxHits - player.hits;
-    for (let i = 0; i < pips.length; i++) {
-      if (i < remaining) {
-        if (remaining >= 4) {
-          pips[i].className = 'w-4 h-2.5 rounded-sm bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-all duration-150';
-        } else if (remaining >= 2) {
-          pips[i].className = 'w-4 h-2.5 rounded-sm bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)] transition-all duration-150';
-        } else {
-          pips[i].className = 'w-4 h-2.5 rounded-sm bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)] transition-all duration-150';
-        }
-      } else {
-        pips[i].className = 'w-4 h-2.5 rounded-sm bg-slate-800 border border-slate-700 transition-all duration-150';
-      }
-    }
-  }
-
-  function startGame() {
-    sfx.init();
-    gameMode = 'PLAYING';
-    startScreen.classList.add('hidden');
-    garageModal.classList.add('hidden');
-    pauseModal.classList.add('hidden');
-    gameOverModal.classList.add('hidden');
-    hudOverlay.classList.remove('hidden');
-
-    resetPlayerForRun(false);
-    updateHUD();
-    showBanner('EVADE THE POLICE!', 'DRIFT [A / D] TO JUKE PURSUERS', 'bg-sky-600/90');
-  }
-
-  function pauseGame() {
-    if (gameMode !== 'PLAYING') return;
-    gameMode = 'PAUSED';
-    sfx.setScreech(0);
-    pauseModal.classList.remove('hidden');
-  }
-
-  function resumeGame() {
-    if (gameMode !== 'PAUSED') return;
-    gameMode = 'PLAYING';
-    pauseModal.classList.add('hidden');
-  }
-
-  function returnToStartMenu() {
-    gameMode = 'START';
-    sfx.setScreech(0);
-    hudOverlay.classList.add('hidden');
-    pauseModal.classList.add('hidden');
-    gameOverModal.classList.add('hidden');
-    startScreen.classList.remove('hidden');
-    updateStartScreenUI();
-    resetPlayerForRun(true);
-  }
-
-  function triggerGameOver() {
-    gameMode = 'GAMEOVER';
-    sfx.setScreech(0);
-    if (runStats.elapsed > saveState.bestTime) {
-      saveState.bestTime = Math.floor(runStats.elapsed);
-      persistSave();
+    function getSelectedHero() {
+        return CHARACTERS.find(c => c.id === saveData.selected) || CHARACTERS[0];
     }
 
-    document.getElementById('overTime').textContent = `${Math.floor(runStats.elapsed)}s`;
-    document.getElementById('overWrecked').textContent = `${runStats.evadedCount} / ${runStats.jukedCount}`;
-    document.getElementById('overCash').textContent = `+$${runStats.cashEarned}`;
-    gameOverModal.classList.remove('hidden');
-  }
+    /* ========================================================================
+       SECTION 4: DYNAMIC WEATHER & NEON NIGHT CYCLE (Every 25 Points)
+       ======================================================================== */
+    const WEATHER_THEMES = [
+        {
+            name: '☀ SUNNY DAY',
+            skyTop: '#68d8ff',
+            skyBottom: '#b8f2ff',
+            grassLight: '#8be04e',
+            grassDark: '#78cc3d',
+            roadTop: '#4b5262',
+            roadStripe: '#cfd6e6',
+            waterTop: '#38b6ff',
+            waterFoam: '#9be2ff',
+            ambientAlpha: 0,
+            neonGlow: false,
+            rain: false
+        },
+        {
+            name: '🌅 GOLDEN SUNSET',
+            skyTop: '#ff6b6b',
+            skyBottom: '#feca57',
+            grassLight: '#a3cb38',
+            grassDark: '#8cb32b',
+            roadTop: '#3d3d5c',
+            roadStripe: '#ff9ff3',
+            waterTop: '#ff9f43',
+            waterFoam: '#ffeaa7',
+            ambientAlpha: 0.16,
+            ambientColor: '#ff5e57',
+            neonGlow: false,
+            rain: false
+        },
+        {
+            name: '⛈ THUNDERSTORM',
+            skyTop: '#1e272e',
+            skyBottom: '#485460',
+            grassLight: '#3b6e3c',
+            grassDark: '#2e5930',
+            roadTop: '#242933',
+            roadStripe: '#7f8fa6',
+            waterTop: '#192a56',
+            waterFoam: '#487eb0',
+            ambientAlpha: 0.34,
+            ambientColor: '#0a0f1d',
+            neonGlow: true,
+            rain: true
+        },
+        {
+            name: '🌃 CYBERPUNK NEON',
+            skyTop: '#0b0719',
+            skyBottom: '#24124d',
+            grassLight: '#1c1842',
+            grassDark: '#141133',
+            roadTop: '#12131f',
+            roadStripe: '#00f2fe',
+            waterTop: '#190a38',
+            waterFoam: '#ff007f',
+            ambientAlpha: 0.45,
+            ambientColor: '#090418',
+            neonGlow: true,
+            rain: false
+        }
+    ];
 
-  // Button Event Listeners
-  document.getElementById('playBtn').addEventListener('click', startGame);
-  document.getElementById('retryBtn').addEventListener('click', startGame);
-  document.getElementById('pauseBtn').addEventListener('click', pauseGame);
-  document.getElementById('resumeBtn').addEventListener('click', resumeGame);
-  document.getElementById('quitToMenuBtn').addEventListener('click', returnToStartMenu);
+    /* ========================================================================
+       SECTION 5: ISOMETRIC 2.5D VOXEL PROJECTION & HIGH-DPI RENDERER
+       ======================================================================== */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-  document.getElementById('openGarageBtn').addEventListener('click', () => {
-    sfx.init();
-    inspectedCarId = saveState.selectedCar;
-    document.getElementById('garageFeedback').textContent = '';
-    renderGarage();
-    garageModal.classList.remove('hidden');
-  });
+    // Quality / Supersampling modes (Simulates crisp 8K anti-aliased voxel edges)
+    const QUALITY_MODES = [
+        { label: '8K ULTRA • 144 FPS', scaleMult: 2.25 },
+        { label: '4K HIGH • 144 FPS', scaleMult: 1.5 },
+        { label: '1080P TURBO • 240 FPS', scaleMult: 1.0 }
+    ];
+    let qualityIndex = 0;
 
-  document.getElementById('overGarageBtn').addEventListener('click', () => {
-    gameOverModal.classList.add('hidden');
-    returnToStartMenu();
-    inspectedCarId = saveState.selectedCar;
-    document.getElementById('garageFeedback').textContent = '';
-    renderGarage();
-    garageModal.classList.remove('hidden');
-  });
+    let viewportW = window.innerWidth;
+    let viewportH = window.innerHeight;
+    let renderScale = 1;
 
-  const closeGarage = () => {
-    garageModal.classList.add('hidden');
-    updateStartScreenUI();
-  };
-  document.getElementById('closeGarageBtn').addEventListener('click', closeGarage);
-  document.getElementById('garageDoneBtn').addEventListener('click', closeGarage);
+    function resizeCanvas() {
+        viewportW = window.innerWidth;
+        viewportH = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const mult = QUALITY_MODES[qualityIndex].scaleMult;
+        renderScale = Math.min(dpr * mult, 3.5); // Cap backing buffer safely for 144Hz speed
 
-  document.getElementById('muteBtn').addEventListener('click', () => {
-    const muted = sfx.toggleMute();
-    document.getElementById('soundOnIcon').classList.toggle('hidden', muted);
-    document.getElementById('soundOffIcon').classList.toggle('hidden', !muted);
-  });
+        canvas.width = Math.floor(viewportW * renderScale);
+        canvas.height = Math.floor(viewportH * renderScale);
+        ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    }
 
-  document.getElementById('resModeBtn').addEventListener('click', () => {
-    ultra8KMode = !ultra8KMode;
+    window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
-    const btn = document.getElementById('resModeBtn');
-    btn.innerHTML = `${ultra8KMode ? '8K ULTRA' : 'SMOOTH HD'} • <span id="hudResLabel">${canvas.width}×${canvas.height}</span>`;
-  });
 
-  // ==========================================================================
-  // 10. MAIN 144 FPS SUB-STEPPED REQUESTANIMATIONFRAME GAME LOOP
-  // ==========================================================================
-  const TARGET_FPS = 144;
-  const FIXED_PHYSICS_DT = 1 / TARGET_FPS;
-  let lastFrameTime = performance.now();
-  let physicsAccumulator = 0;
-  let fpsFrameCounter = 0;
-  let fpsLastReport = performance.now();
-  let measuredFps = 144;
-  let hudSyncTimer = 0;
+    /**
+     * Isometric Coordinate Projection:
+     * World Grid:
+     *  - gx: Lateral column (-7 to +7, 0 is center)
+     *  - gz: Forward progress lane (0, 1, 2, ... infinity)
+     *  - gy: Vertical height in voxel units (0 = ground, >0 = elevated)
+     *
+     * Classic Crossy Road Camera Angle:
+     *  - Rotated ~26 degrees so forward (+gz) moves up-right and lateral (+gx) moves down-right.
+     */
+    const TILE_W = 54;
+    const TILE_H = 32;
+    const COS_A = 0.88;
+    const SIN_A = 0.46;
 
-  function gameLoop(now) {
-    const rawDt = (now - lastFrameTime) / 1000;
-    lastFrameTime = now;
-    const frameDt = Math.min(rawDt, 0.035);
+    function worldToScreen(gx, gy, gz, camX, camZ) {
+        const rx = gx - camX;
+        const rz = gz - camZ;
 
-    fpsFrameCounter++;
-    if (now - fpsLastReport >= 400) {
-      measuredFps = Math.round((fpsFrameCounter * 1000) / (now - fpsLastReport));
-      fpsFrameCounter = 0;
-      fpsLastReport = now;
-      const fpsEl = document.getElementById('hudFps');
-      if (fpsEl) fpsEl.textContent = `${measuredFps} FPS`;
+        const isoX = (rx * COS_A + rz * SIN_A) * TILE_W;
+        const isoY = (rx * SIN_A - rz * COS_A) * TILE_H - gy * 26;
+
+        return {
+            x: viewportW * 0.5 + isoX,
+            y: viewportH * 0.64 + isoY
+        };
     }
 
-    if (gameMode === 'PLAYING' || gameMode === 'START') {
-      physicsAccumulator += frameDt;
-      let steps = 0;
-      while (physicsAccumulator >= FIXED_PHYSICS_DT && steps < 4) {
-        updatePhysics(FIXED_PHYSICS_DT);
-        physicsAccumulator -= FIXED_PHYSICS_DT;
-        steps++;
-      }
-      if (steps >= 4) physicsAccumulator = 0;
+    /**
+     * Renders a shaded 3D Isometric Voxel Box with Top, Left, and Right faces.
+     * Supports optional neon emissive borders for Cyberpunk Night Shift.
+     */
+    function drawVoxelBox(targetCtx, gx, gy, gz, w, h, d, topCol, leftCol, rightCol, camX, camZ, neonEdge = null) {
+        const hw = w * 0.5;
+        const hd = d * 0.5;
 
-      if (gameMode === 'PLAYING') {
-        hudSyncTimer += frameDt;
-        if (hudSyncTimer >= 0.05) {
-          hudSyncTimer = 0;
-          updateHUD();
+        // 8 corners projected to 2D screen space
+        const p000 = worldToScreen(gx - hw, gy,     gz - hd, camX, camZ);
+        const p100 = worldToScreen(gx + hw, gy,     gz - hd, camX, camZ);
+        const p101 = worldToScreen(gx + hw, gy,     gz + hd, camX, camZ);
+        const p001 = worldToScreen(gx - hw, gy,     gz + hd, camX, camZ);
+
+        const p010 = worldToScreen(gx - hw, gy + h, gz - hd, camX, camZ);
+        const p110 = worldToScreen(gx + hw, gy + h, gz - hd, camX, camZ);
+        const p111 = worldToScreen(gx + hw, gy + h, gz + hd, camX, camZ);
+        const p011 = worldToScreen(gx - hw, gy + h, gz + hd, camX, camZ);
+
+        // Left-Front Visible Face (x - hw -> x + hw at z - hd)
+        targetCtx.fillStyle = leftCol;
+        targetCtx.beginPath();
+        targetCtx.moveTo(p000.x, p000.y);
+        targetCtx.lineTo(p100.x, p100.y);
+        targetCtx.lineTo(p110.x, p110.y);
+        targetCtx.lineTo(p010.x, p010.y);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Right-Front Visible Face (z - hd -> z + hd at x + hw)
+        targetCtx.fillStyle = rightCol;
+        targetCtx.beginPath();
+        targetCtx.moveTo(p100.x, p100.y);
+        targetCtx.lineTo(p101.x, p101.y);
+        targetCtx.lineTo(p111.x, p111.y);
+        targetCtx.lineTo(p110.x, p110.y);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        // Top Face
+        targetCtx.fillStyle = topCol;
+        targetCtx.beginPath();
+        targetCtx.moveTo(p010.x, p010.y);
+        targetCtx.lineTo(p110.x, p110.y);
+        targetCtx.lineTo(p111.x, p111.y);
+        targetCtx.lineTo(p011.x, p011.y);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        if (neonEdge) {
+            targetCtx.strokeStyle = neonEdge;
+            targetCtx.lineWidth = 1.4;
+            targetCtx.stroke();
         }
-      }
     }
 
-    if (!garageModal.classList.contains('hidden')) {
-      renderGarageTurntable(frameDt);
+    function shadeColor(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+        const G = Math.min(255, Math.max(0, (num >> 8 & 0x00FF) + amt));
+        const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+        return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
     }
-    renderFrame();
+
+    /* ========================================================================
+       SECTION 6: GAME STATE, POOLS & PROCEDURAL LANE GENERATOR
+       ======================================================================== */
+    const LANE_MIN_X = -6;
+    const LANE_MAX_X = 6;
+    const PLAYABLE_MIN_X = -4;
+    const PLAYABLE_MAX_X = 4;
+
+    const STATE = {
+        START: 'START',
+        PLAYING: 'PLAYING',
+        PAUSED: 'PAUSED',
+        GAMEOVER: 'GAMEOVER'
+    };
+
+    let gameState = STATE.START;
+    let score = 0;
+    let maxZReached = 0;
+    let runCoins = 0;
+    let maxComboRun = 1;
+
+    // Twist 1: Fever & Super-Dash
+    let comboCount = 0;
+    let comboTimer = 0;
+    const COMBO_WINDOW = 0.55; // seconds to chain fast hops
+    let dashCharge = 0;        // 0 to 100
+    let dashActiveTimer = 0;
+
+    // Twist 2: Dynamic Weather & Lightning
+    let currentThemeIdx = 0;
+    let lightningFlash = 0;
+
+    // Twist 3: Mystery Crate Power-ups
+    let magnetTimer = 0;
+    let slowMoTimer = 0;
+    let hasShield = false;
+
+    // Camera & Screen Shake
+    let camX = 0;
+    let camZ = 2;
+    let shakeTimer = 0;
+    let shakeIntensity = 0;
+
+    // Eagle Idle Timer
+    let idleTimer = 0;
+    const EAGLE_TIMEOUT = 7.5;
+    let eagleStrike = { active: false, x: 0, z: 0, y: 14 };
+
+    // Player Voxel Entity
+    const player = {
+        gx: 0,
+        gz: 0,
+        startX: 0,
+        startZ: 0,
+        targetX: 0,
+        targetZ: 0,
+        gy: 0,
+        hopping: false,
+        hopTimer: 0,
+        hopDuration: 0.115,
+        facing: 0, // 0: forward, 1: right, 2: back, 3: left
+        squashX: 1,
+        squashY: 1,
+        dead: false,
+        deathType: '',
+        logRiderSpeed: 0
+    };
+
+    // Pooled Particles
+    const particlePool = new ObjectPool(
+        () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 0.2, color: '#fff', life: 0, maxLife: 1 }),
+        (p, x, y, z, vx, vy, vz, size, color, life) => {
+            p.x = x; p.y = y; p.z = z;
+            p.vx = vx; p.vy = vy; p.vz = vz;
+            p.size = size; p.color = color;
+            p.life = life; p.maxLife = life;
+        },
+        180
+    );
+
+    // Pooled Floating Popups (+10, SUPER DASH!, SHIELD!)
+    const popupPool = new ObjectPool(
+        () => ({ text: '', x: 0, y: 0, z: 0, color: '#fff', life: 0, maxLife: 1 }),
+        (p, text, x, y, z, color, life = 0.85) => {
+            p.text = text; p.x = x; p.y = y; p.z = z;
+            p.color = color; p.life = life; p.maxLife = life;
+        },
+        32
+    );
+
+    // Raindrops pool for Thunderstorm
+    const rainDrops = Array.from({ length: 95 }, () => ({
+        x: Math.random() * 1920,
+        y: Math.random() * 1080,
+        speed: 850 + Math.random() * 450,
+        len: 14 + Math.random() * 12
+    }));
+
+    // Lanes Map (Key = integer gz)
+    const lanes = new Map();
+
+    const VEHICLE_PALETTES = [
+        { top: '#ff4757', w: 1.5, h: 0.75, type: 'car' },
+        { top: '#1e90ff', w: 1.55, h: 0.75, type: 'car' },
+        { top: '#ffa502', w: 1.45, h: 0.72, type: 'taxi' },
+        { top: '#a55eea', w: 2.5, h: 1.05, type: 'truck' },
+        { top: '#2ed573', w: 2.3, h: 0.98, type: 'truck' }
+    ];
+
+    function generateLane(gz) {
+        if (lanes.has(gz)) return lanes.get(gz);
+
+        const lane = {
+            gz,
+            type: 'grass', // 'grass' | 'road' | 'water' | 'rail'
+            dir: Math.random() < 0.5 ? 1 : -1,
+            speed: 0,
+            trees: new Set(),
+            coins: [],
+            crate: null, // { gx, collected }
+            vehicles: [],
+            logs: [],
+            lilypads: new Set(),
+            trainState: 'idle', // 'idle' | 'warning' | 'passing'
+            trainTimer: 1.5 + Math.random() * 3.5,
+            trainX: -20
+        };
+
+        // Safe starting zone
+        if (gz <= 2) {
+            lane.type = 'grass';
+            for (let x = LANE_MIN_X; x <= LANE_MAX_X; x++) {
+                if (x < PLAYABLE_MIN_X || x > PLAYABLE_MAX_X) lane.trees.add(x);
+            }
+            lanes.set(gz, lane);
+            return lane;
+        }
+
+        // Difficulty scales smoothly with forward distance
+        const diff = Math.min(gz / 110, 1);
+        const prevLane = lanes.get(gz - 1);
+        const r = Math.random();
+
+        if (r < 0.28) {
+            lane.type = 'grass';
+        } else if (r < 0.68) {
+            lane.type = 'road';
+        } else if (r < 0.88) {
+            lane.type = 'water';
+        } else {
+            lane.type = 'rail';
+        }
+
+        // Prevent impossible consecutive water/rail walls
+        if (prevLane && prevLane.type === 'water' && lane.type === 'water' && Math.random() < 0.45) {
+            lane.type = 'grass';
+        }
+
+        if (lane.type === 'grass') {
+            for (let x = LANE_MIN_X; x <= LANE_MAX_X; x++) {
+                if (x < PLAYABLE_MIN_X || x > PLAYABLE_MAX_X) {
+                    lane.trees.add(x);
+                } else if (Math.random() < 0.22 && !(gz === 3 && x === 0)) {
+                    lane.trees.add(x);
+                } else if (Math.random() < 0.11) {
+                    lane.coins.push({ gx: x, collected: false });
+                }
+            }
+            // Spawn Mystery Power-Up Crate occasionally on open grass
+            if (gz > 4 && Math.random() < 0.12) {
+                const openCols = [];
+                for (let x = PLAYABLE_MIN_X; x <= PLAYABLE_MAX_X; x++) {
+                    if (!lane.trees.has(x)) openCols.push(x);
+                }
+                if (openCols.length > 0) {
+                    const cx = openCols[Math.floor(Math.random() * openCols.length)];
+                    lane.crate = { gx: cx, collected: false };
+                }
+            }
+        } else if (lane.type === 'road') {
+            lane.speed = (2.4 + Math.random() * 2.8 + diff * 2.5) * lane.dir;
+            const count = 2 + (Math.random() < 0.45 ? 1 : 0);
+            const spacing = 14 / count;
+            for (let i = 0; i < count; i++) {
+                const pal = VEHICLE_PALETTES[Math.floor(Math.random() * VEHICLE_PALETTES.length)];
+                lane.vehicles.push({
+                    x: -7 + i * spacing + Math.random() * 1.5,
+                    w: pal.w,
+                    h: pal.h,
+                    color: pal.top,
+                    type: pal.type
+                });
+            }
+            if (Math.random() < 0.25) {
+                lane.coins.push({ gx: Math.floor(Math.random() * 7) - 3, collected: false });
+            }
+        } else if (lane.type === 'water') {
+            const isLilypadRow = prevLane && prevLane.type !== 'water' && Math.random() < 0.32;
+            if (isLilypadRow) {
+                lane.speed = 0;
+                for (let x = PLAYABLE_MIN_X; x <= PLAYABLE_MAX_X; x++) {
+                    if (Math.random() < 0.48) lane.lilypads.add(x);
+                }
+                if (lane.lilypads.size === 0) lane.lilypads.add(0);
+            } else {
+                // Alternate river flow direction for authentic Crossy Road rhythm
+                if (prevLane && prevLane.type === 'water' && prevLane.speed !== 0) {
+                    lane.dir = -prevLane.dir;
+                }
+                lane.speed = (1.7 + Math.random() * 1.8 + diff * 1.4) * lane.dir;
+                const logCount = 3;
+                const spacing = 15 / logCount;
+                for (let i = 0; i < logCount; i++) {
+                    const len = 2.2 + Math.floor(Math.random() * 2);
+                    lane.logs.push({
+                        x: -7.5 + i * spacing,
+                        w: len
+                    });
+                }
+            }
+        } else if (lane.type === 'rail') {
+            lane.speed = 36 * lane.dir;
+            lane.trainTimer = 1.0 + Math.random() * 3.0;
+        }
+
+        lanes.set(gz, lane);
+        return lane;
+    }
+
+    function ensureWorldWindow(centerZ) {
+        const minZ = Math.floor(centerZ) - 8;
+        const maxZ = Math.floor(centerZ) + 22;
+        for (let z = minZ; z <= maxZ; z++) {
+            generateLane(z);
+        }
+        // Prune far-behind lanes to keep memory flat
+        for (const key of lanes.keys()) {
+            if (key < minZ - 4) lanes.delete(key);
+        }
+    }
+
+    /* ========================================================================
+       SECTION 7: CORE GAMEPLAY MECHANICS (Hop, Super-Dash, Powerups, Collisions)
+       ======================================================================== */
+    function spawnExplosion(x, y, z, color, count = 22) {
+        for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 1.5 + Math.random() * 5.5;
+            particlePool.acquire(
+                x, y + 0.3, z,
+                Math.cos(ang) * spd,
+                3.5 + Math.random() * 5.5,
+                Math.sin(ang) * spd,
+                0.18 + Math.random() * 0.16,
+                color,
+                0.45 + Math.random() * 0.35
+            );
+        }
+    }
+
+    function triggerScreenShake(intensity = 10, duration = 0.25) {
+        shakeIntensity = intensity;
+        shakeTimer = duration;
+    }
+
+    function resetRun(autoPlay = true) {
+        lanes.clear();
+        particlePool.clear();
+        popupPool.clear();
+
+        score = 0;
+        maxZReached = 0;
+        runCoins = 0;
+        maxComboRun = 1;
+        comboCount = 0;
+        comboTimer = 0;
+        dashCharge = 0;
+        dashActiveTimer = 0;
+        currentThemeIdx = 0;
+        lightningFlash = 0;
+
+        const hero = getSelectedHero();
+        hasShield = hero.startShield;
+        magnetTimer = 0;
+        slowMoTimer = 0;
+
+        idleTimer = 0;
+        eagleStrike = { active: false, x: 0, z: 0, y: 14 };
+
+        player.gx = 0;
+        player.gz = 0;
+        player.startX = 0;
+        player.startZ = 0;
+        player.targetX = 0;
+        player.targetZ = 0;
+        player.gy = 0;
+        player.hopping = false;
+        player.hopTimer = 0;
+        player.facing = 0;
+        player.squashX = 1;
+        player.squashY = 1;
+        player.dead = false;
+        player.deathType = '';
+        player.logRiderSpeed = 0;
+
+        camX = 0;
+        camZ = 3;
+
+        ensureWorldWindow(0);
+        updateHUD();
+
+        if (autoPlay) {
+            gameState = STATE.PLAYING;
+            hideAllModals();
+        }
+    }
+
+    function attemptHop(dx, dz) {
+        if (gameState !== STATE.PLAYING || player.dead) return;
+
+        // If already mid-hop, allow slight input buffering near end of hop
+        if (player.hopping && player.hopTimer < player.hopDuration * 0.65) return;
+
+        const baseX = player.hopping ? Math.round(player.targetX) : Math.round(player.gx);
+        const baseZ = player.hopping ? Math.round(player.targetZ) : Math.round(player.gz);
+
+        const nextX = baseX + dx;
+        const nextZ = baseZ + dz;
+
+        if (nextX < PLAYABLE_MIN_X || nextX > PLAYABLE_MAX_X) return;
+        if (nextZ < maxZReached - 3) return; // Cannot retreat off camera
+
+        const targetLane = generateLane(nextZ);
+        if (targetLane.type === 'grass' && targetLane.trees.has(nextX)) {
+            // Bump into tree squash feedback
+            player.squashX = 1.25;
+            player.squashY = 0.78;
+            return;
+        }
+
+        // Update facing direction
+        if (dz > 0) player.facing = 0;
+        else if (dx > 0) player.facing = 1;
+        else if (dz < 0) player.facing = 2;
+        else if (dx < 0) player.facing = 3;
+
+        player.startX = player.gx;
+        player.startZ = player.gz;
+        player.targetX = nextX;
+        player.targetZ = nextZ;
+        player.hopping = true;
+        player.hopTimer = 0;
+        player.squashX = 0.78;
+        player.squashY = 1.28;
+        idleTimer = 0;
+
+        // Twist 1: Fever Combo & Super-Dash Charging
+        if (dz > 0) {
+            if (comboTimer > 0) {
+                comboCount++;
+            } else {
+                comboCount = 1;
+            }
+            comboTimer = COMBO_WINDOW;
+            maxComboRun = Math.max(maxComboRun, comboCount);
+
+            const hero = getSelectedHero();
+            const chargeGain = (12 + Math.min(comboCount * 3, 24)) * hero.dashMult;
+            dashCharge = Math.min(100, dashCharge + chargeGain);
+        }
+
+        sfx.playHop(comboCount);
+    }
+
+    /**
+     * TWIST 1 EXECUTION: SUPER-DASH OVERDRIVE
+     * Blasts 3 lanes forward, invulnerable, smashes any blocking trees/vehicles for bonus coins!
+     */
+    function triggerSuperDash() {
+        if (gameState !== STATE.PLAYING || player.dead || dashCharge < 100) return;
+
+        dashCharge = 0;
+        dashActiveTimer = 0.45;
+        idleTimer = 0;
+        sfx.playSuperDash();
+        triggerScreenShake(12, 0.28);
+
+        const startZ = Math.round(player.gz);
+        const destZ = startZ + 3;
+        let destX = Math.round(player.gx);
+        destX = Math.max(PLAYABLE_MIN_X, Math.min(PLAYABLE_MAX_X, destX));
+
+        // Smash obstacles along the 3-lane blast path!
+        for (let z = startZ + 1; z <= destZ; z++) {
+            const lane = generateLane(z);
+            if (lane.type === 'grass' && lane.trees.has(destX)) {
+                lane.trees.delete(destX);
+                spawnExplosion(destX, 0.5, z, '#7bed9f', 16);
+                collectCoinReward(2, destX, z);
+            }
+            if (lane.type === 'water') {
+                // Spawn emergency safe lilypad if dashing onto water
+                lane.lilypads.add(destX);
+            }
+        }
+
+        player.startX = player.gx;
+        player.startZ = player.gz;
+        player.targetX = destX;
+        player.targetZ = destZ;
+        player.hopping = true;
+        player.hopTimer = 0;
+        player.facing = 0;
+
+        spawnExplosion(player.gx, 0.4, player.gz, '#00f2fe', 26);
+        popupPool.acquire('SUPER DASH!', destX, 1.4, destZ, '#00f2fe', 1.0);
+    }
+
+    function collectCoinReward(baseAmount, gx, gz) {
+        const hero = getSelectedHero();
+        const mult = hero.coinMult || 1;
+        const gained = baseAmount * mult;
+        runCoins += gained;
+        saveData.coins += gained;
+        persistSave();
+        sfx.playCoin();
+        popupPool.acquire(`+${gained} C`, gx, 1.1, gz, '#fbc531', 0.75);
+    }
+
+    function openMysteryCrate(gx, gz) {
+        sfx.playPowerup();
+        spawnExplosion(gx, 0.5, gz, '#fbc531', 20);
+        const roll = Math.random();
+        if (roll < 0.36) {
+            magnetTimer = 9.0;
+            popupPool.acquire('COIN MAGNET!', gx, 1.3, gz, '#ff9ff3', 1.1);
+        } else if (roll < 0.70) {
+            hasShield = true;
+            popupPool.acquire('SHIELD HELMET!', gx, 1.3, gz, '#00a8ff', 1.1);
+        } else {
+            slowMoTimer = 6.5;
+            popupPool.acquire('TIME SLOW-MO!', gx, 1.3, gz, '#7bed9f', 1.1);
+        }
+    }
+
+    function killPlayer(reasonText, isWater = false) {
+        if (player.dead || dashActiveTimer > 0) return;
+
+        // Twist 3: Shield Helmet saves the player once!
+        if (hasShield && !isWater) {
+            hasShield = false;
+            dashActiveTimer = 0.65; // Brief invulnerability frames
+            sfx.playShieldBreak();
+            triggerScreenShake(11, 0.25);
+            spawnExplosion(player.gx, 0.6, player.gz, '#00a8ff', 24);
+            popupPool.acquire('SHIELD SAVED YOU!', player.gx, 1.4, player.gz, '#00a8ff', 1.1);
+            return;
+        }
+
+        player.dead = true;
+        player.deathType = reasonText;
+        triggerScreenShake(15, 0.35);
+
+        if (isWater) {
+            sfx.playSplash();
+            spawnExplosion(player.gx, 0.1, player.gz, '#70a1ff', 28);
+        } else {
+            sfx.playSplat();
+            spawnExplosion(player.gx, 0.4, player.gz, '#ff4757', 30);
+        }
+
+        if (score > saveData.bestScore) {
+            saveData.bestScore = score;
+            persistSave();
+        }
+
+        setTimeout(() => {
+            if (player.dead) {
+                gameState = STATE.GAMEOVER;
+                showGameOverModal();
+            }
+        }, 650);
+    }
+
+    /* ========================================================================
+       SECTION 8: FIXED-TIMESTEP / DELTA-TIME SIMULATION UPDATE (144Hz Ready)
+       ======================================================================== */
+    function updateSimulation(dt) {
+        // Clamp dt to avoid spiral of death on tab switch
+        dt = Math.min(dt, 0.05);
+
+        if (shakeTimer > 0) shakeTimer -= dt;
+        if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - dt * 2.5);
+
+        // Update particles
+        for (let i = particlePool.active.length - 1; i >= 0; i--) {
+            const p = particlePool.active[i];
+            p.life -= dt;
+            if (p.life <= 0) {
+                particlePool.releaseIndex(i);
+                continue;
+            }
+            p.vy -= 16 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.z += p.vz * dt;
+            if (p.y < 0) {
+                p.y = 0;
+                p.vy *= -0.45;
+            }
+        }
+
+        // Update floating text popups
+        for (let i = popupPool.active.length - 1; i >= 0; i--) {
+            const pop = popupPool.active[i];
+            pop.life -= dt;
+            if (pop.life <= 0) {
+                popupPool.releaseIndex(i);
+                continue;
+            }
+            pop.y += 1.25 * dt;
+        }
+
+        // Animated Live Diorama on Start Screen!
+        if (gameState === STATE.START) {
+            camZ += dt * 1.15;
+            ensureWorldWindow(camZ);
+            updateTrafficAndRivers(dt, 1.0);
+            player.gz = Math.floor(camZ - 1);
+            player.gy = Math.abs(Math.sin(performance.now() * 0.006)) * 0.55;
+            return;
+        }
+
+        if (gameState !== STATE.PLAYING) return;
+
+        // Power-up timers
+        if (comboTimer > 0) {
+            comboTimer -= dt;
+            if (comboTimer <= 0) comboCount = 0;
+        }
+        if (dashActiveTimer > 0) dashActiveTimer -= dt;
+        if (magnetTimer > 0) magnetTimer -= dt;
+        if (slowMoTimer > 0) slowMoTimer -= dt;
+
+        const worldTimeScale = slowMoTimer > 0 ? 0.52 : 1.0;
+
+        // Random thunder lightning flash in Thunderstorm weather (Theme 2)
+        if (currentThemeIdx === 2 && Math.random() < dt * 0.14) {
+            lightningFlash = 0.85;
+        }
+
+        // Update Player Hop Arc (Parabolic Jump + Squash & Stretch)
+        if (player.hopping) {
+            player.hopTimer += dt;
+            const t = Math.min(player.hopTimer / player.hopDuration, 1);
+            player.gx = player.startX + (player.targetX - player.startX) * t;
+            player.gz = player.startZ + (player.targetZ - player.startZ) * t;
+            player.gy = Math.sin(t * Math.PI) * 0.68;
+
+            if (t >= 1) {
+                player.hopping = false;
+                player.gx = player.targetX;
+                player.gz = player.targetZ;
+                player.gy = 0;
+                player.squashX = 1.24;
+                player.squashY = 0.78;
+
+                const landedZ = Math.round(player.gz);
+                if (landedZ > maxZReached) {
+                    maxZReached = landedZ;
+                    score = maxZReached;
+                    // Transition weather/neon cycle every 25 points!
+                    currentThemeIdx = Math.floor(score / 25) % WEATHER_THEMES.length;
+                }
+                ensureWorldWindow(maxZReached);
+            }
+        } else {
+            player.squashX += (1 - player.squashX) * Math.min(1, dt * 18);
+            player.squashY += (1 - player.squashY) * Math.min(1, dt * 18);
+        }
+
+        // Update all active lanes (Cars, Logs, Trains)
+        updateTrafficAndRivers(dt, worldTimeScale);
+
+        // Evaluate Player Ground / Water / Pickup Interactions when grounded
+        if (!player.dead && !player.hopping) {
+            const curZ = Math.round(player.gz);
+            const lane = generateLane(curZ);
+
+            // Check Coins & Coin Magnet Aura
+            const hero = getSelectedHero();
+            const magnetRadius = (magnetTimer > 0 ? 3.8 : 0.65) + hero.magnetBonus;
+
+            for (const c of lane.coins) {
+                if (!c.collected) {
+                    const dist = Math.hypot(c.gx - player.gx, curZ - player.gz);
+                    if (dist < magnetRadius) {
+                        if (dist > 0.7) {
+                            // Pull coin smoothly toward player
+                            c.gx += (player.gx - c.gx) * Math.min(1, dt * 11);
+                        } else {
+                            c.collected = true;
+                            collectCoinReward(1, c.gx, curZ);
+                        }
+                    }
+                }
+            }
+
+            // Check Mystery Crate
+            if (lane.crate && !lane.crate.collected) {
+                if (Math.abs(lane.crate.gx - player.gx) < 0.65) {
+                    lane.crate.collected = true;
+                    openMysteryCrate(lane.crate.gx, curZ);
+                }
+            }
+
+            // Water / Log / Lilypad Physics
+            if (lane.type === 'water') {
+                let safeOnPlatform = false;
+                const snapX = Math.round(player.gx);
+
+                if (lane.speed === 0) {
+                    // Lilypad check
+                    if (lane.lilypads.has(snapX) && Math.abs(player.gx - snapX) < 0.48) {
+                        safeOnPlatform = true;
+                    }
+                } else {
+                    // Moving Log check
+                    for (const log of lane.logs) {
+                        if (Math.abs(player.gx - log.x) <= log.w * 0.5 + 0.25) {
+                            safeOnPlatform = true;
+                            player.gx += lane.speed * worldTimeScale * dt;
+                            break;
+                        }
+                    }
+                }
+
+                if (!safeOnPlatform) {
+                    killPlayer('SPLASHED!', true);
+                } else if (player.gx < PLAYABLE_MIN_X - 0.6 || player.gx > PLAYABLE_MAX_X + 0.6) {
+                    killPlayer('SWEPT AWAY!', true);
+                }
+            }
+        }
+
+        // Smooth Camera Tracking + Auto-Scroll Pressure
+        const targetCamX = player.gx * 0.45;
+        const minAutoScrollZ = camZ + (0.65 + Math.min(score * 0.008, 0.9)) * dt * worldTimeScale;
+        const targetCamZ = Math.max(player.gz + 1.8, minAutoScrollZ);
+
+        camX += (targetCamX - camX) * Math.min(1, dt * 7);
+        camZ += (targetCamZ - camZ) * Math.min(1, dt * 6);
+
+        // Eagle Swoop if player idles or falls off bottom of camera
+        if (!player.dead) {
+            idleTimer += dt;
+            if (idleTimer >= EAGLE_TIMEOUT || player.gz < camZ - 5.2) {
+                if (!eagleStrike.active) {
+                    eagleStrike = { active: true, x: player.gx, z: player.gz, y: 12 };
+                }
+            }
+            if (eagleStrike.active) {
+                eagleStrike.y -= 28 * dt;
+                eagleStrike.z -= 14 * dt;
+                if (eagleStrike.y <= 0.5) {
+                    killPlayer('SNATCHED BY EAGLE!', false);
+                }
+            }
+        }
+
+        updateHUD();
+    }
+
+    function updateTrafficAndRivers(dt, timeScale) {
+        for (const lane of lanes.values()) {
+            if (lane.type === 'road') {
+                for (const v of lane.vehicles) {
+                    v.x += lane.speed * timeScale * dt;
+                    if (lane.speed > 0 && v.x > 9.5) v.x = -9.5;
+                    if (lane.speed < 0 && v.x < -9.5) v.x = 9.5;
+
+                    // AABB Collision Check against player
+                    if (gameState === STATE.PLAYING && !player.dead && Math.round(player.gz) === lane.gz) {
+                        const hitDist = (v.w * 0.5) + 0.34;
+                        if (Math.abs(v.x - player.gx) < hitDist) {
+                            killPlayer('SQUASHED!', false);
+                        }
+                    }
+                }
+            } else if (lane.type === 'water' && lane.speed !== 0) {
+                for (const log of lane.logs) {
+                    log.x += lane.speed * timeScale * dt;
+                    if (lane.speed > 0 && log.x > 9.5) log.x = -9.5;
+                    if (lane.speed < 0 && log.x < -9.5) log.x = 9.5;
+                }
+            } else if (lane.type === 'rail') {
+                lane.trainTimer -= dt * timeScale;
+                if (lane.trainState === 'idle' && lane.trainTimer <= 0) {
+                    lane.trainState = 'warning';
+                    lane.trainTimer = 1.15;
+                    if (gameState === STATE.PLAYING && Math.abs(lane.gz - player.gz) < 8) {
+                        sfx.playTrainBell();
+                    }
+                } else if (lane.trainState === 'warning' && lane.trainTimer <= 0) {
+                    lane.trainState = 'passing';
+                    lane.trainX = lane.dir > 0 ? -16 : 16;
+                    if (gameState === STATE.PLAYING && Math.abs(lane.gz - player.gz) < 8) {
+                        sfx.playTrainPass();
+                    }
+                } else if (lane.trainState === 'passing') {
+                    lane.trainX += lane.speed * timeScale * dt;
+                    if (gameState === STATE.PLAYING && !player.dead && Math.round(player.gz) === lane.gz) {
+                        if (Math.abs(lane.trainX - player.gx) < 5.2) {
+                            killPlayer('TRAINED!', false);
+                        }
+                    }
+                    if ((lane.dir > 0 && lane.trainX > 18) || (lane.dir < 0 && lane.trainX < -18)) {
+                        lane.trainState = 'idle';
+                        lane.trainTimer = 2.6 + Math.random() * 3.5;
+                    }
+                }
+            }
+        }
+    }
+
+    /* ========================================================================
+       SECTION 9: COMPLETE 2.5D ISOMETRIC RENDER PIPELINE (Painter's Algorithm)
+       ======================================================================== */
+    function renderScene() {
+        const theme = WEATHER_THEMES[currentThemeIdx];
+
+        // 1. Sky Gradient Background
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, viewportH);
+        skyGrad.addColorStop(0, theme.skyTop);
+        skyGrad.addColorStop(1, theme.skyBottom);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewportW, viewportH);
+
+        ctx.save();
+        if (shakeTimer > 0) {
+            const sx = (Math.random() - 0.5) * shakeIntensity;
+            const sy = (Math.random() - 0.5) * shakeIntensity;
+            ctx.translate(sx, sy);
+        }
+
+        // 2. Render Lanes Back-to-Front (High gz to Low gz for Painter's Depth Order)
+        const sortedZ = Array.from(lanes.keys()).sort((a, b) => b - a);
+        const now = performance.now() * 0.001;
+
+        for (const gz of sortedZ) {
+            const lane = lanes.get(gz);
+            renderLaneStrip(lane, theme, now);
+        }
+
+        // 3. Render Player Hero Voxel Model (Sorted properly by gz)
+        if (!player.dead || player.deathType !== 'SPLASHED!') {
+            renderHeroVoxel(
+                ctx,
+                getSelectedHero(),
+                player.gx,
+                player.gy,
+                player.gz,
+                player.facing,
+                player.squashX,
+                player.squashY,
+                camX,
+                camZ,
+                hasShield,
+                dashActiveTimer > 0
+            );
+        }
+
+        // 4. Render Eagle Swoop Shadow & Voxel Eagle
+        if (eagleStrike.active) {
+            drawVoxelBox(ctx, eagleStrike.x, eagleStrike.y, eagleStrike.z, 1.8, 0.35, 1.1, '#636e72', '#2d3436', '#1e272e', camX, camZ);
+            drawVoxelBox(ctx, eagleStrike.x, eagleStrike.y + 0.1, eagleStrike.z + 0.4, 0.45, 0.45, 0.5, '#ffffff', '#dfe6e9', '#b2bec3', camX, camZ);
+        }
+
+        // 5. Render 3D Voxel Particles
+        for (let i = 0; i < particlePool.active.length; i++) {
+            const p = particlePool.active[i];
+            drawVoxelBox(
+                ctx, p.x, p.y, p.z,
+                p.size, p.size, p.size,
+                p.color, shadeColor(p.color, -18), shadeColor(p.color, -32),
+                camX, camZ
+            );
+        }
+
+        // 6. Weather Overlays (Raindrops & Lightning Flash)
+        if (theme.rain) {
+            ctx.strokeStyle = 'rgba(174, 214, 241, 0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (const drop of rainDrops) {
+                drop.y += drop.speed * 0.016;
+                drop.x -= drop.speed * 0.004;
+                if (drop.y > viewportH) { drop.y = -20; drop.x = Math.random() * viewportW; }
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x - 4, drop.y + drop.len);
+            }
+            ctx.stroke();
+        }
+
+        if (lightningFlash > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${lightningFlash * 0.55})`;
+            ctx.fillRect(0, 0, viewportW, viewportH);
+        }
+
+        // 7. Render Floating Popups
+        ctx.font = '900 14px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < popupPool.active.length; i++) {
+            const pop = popupPool.active[i];
+            const pos = worldToScreen(pop.x, pop.y, pop.z, camX, camZ);
+            ctx.globalAlpha = Math.min(1, pop.life / pop.maxLife * 1.5);
+            ctx.fillStyle = '#1e272e';
+            ctx.fillText(pop.text, pos.x + 2, pos.y + 2);
+            ctx.fillStyle = pop.color;
+            ctx.fillText(pop.text, pos.x, pos.y);
+            ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+    }
+
+    function renderLaneStrip(lane, theme, now) {
+        const gz = lane.gz;
+        const neonEdge = theme.neonGlow ? 'rgba(0, 242, 254, 0.25)' : null;
+
+        // Draw Base Terrain Tiles across X
+        for (let x = LANE_MIN_X; x <= LANE_MAX_X; x++) {
+            const isOutOfBounds = x < PLAYABLE_MIN_X || x > PLAYABLE_MAX_X;
+
+            if (lane.type === 'grass' || lane.type === 'rail') {
+                const checker = (x + gz) % 2 === 0;
+                let topCol = checker ? theme.grassLight : theme.grassDark;
+                if (isOutOfBounds) topCol = shadeColor(topCol, -18);
+                drawVoxelBox(
+                    ctx, x, -0.35, gz, 1.02, 0.35, 1.02,
+                    topCol, shadeColor(topCol, -16), shadeColor(topCol, -28),
+                    camX, camZ, neonEdge
+                );
+            } else if (lane.type === 'road') {
+                const topCol = isOutOfBounds ? shadeColor(theme.roadTop, -20) : theme.roadTop;
+                drawVoxelBox(
+                    ctx, x, -0.38, gz, 1.02, 0.32, 1.02,
+                    topCol, shadeColor(topCol, -20), shadeColor(topCol, -35),
+                    camX, camZ, neonEdge
+                );
+                // Center dashed road markings
+                if (x % 2 === 0 && !isOutOfBounds) {
+                    drawVoxelBox(
+                        ctx, x, -0.05, gz, 0.48, 0.02, 0.12,
+                        theme.roadStripe, theme.roadStripe, theme.roadStripe,
+                        camX, camZ
+                    );
+                }
+            } else if (lane.type === 'water') {
+                const wave = Math.sin(now * 3.5 + x * 0.8 + gz) * 0.04;
+                drawVoxelBox(
+                    ctx, x, -0.45 + wave, gz, 1.02, 0.3, 1.02,
+                    theme.waterTop, shadeColor(theme.waterTop, -18), shadeColor(theme.waterTop, -30),
+                    camX, camZ
+                );
+            }
+        }
+
+        // Render Lane-Specific Props & Entities
+        if (lane.type === 'grass') {
+            for (const tx of lane.trees) {
+                // Trunk
+                drawVoxelBox(ctx, tx, 0, gz, 0.36, 0.55, 0.36, '#8c5a2b', '#6e451e', '#523214', camX, camZ);
+                // Tiered Voxel Foliage
+                const leafCol = theme.neonGlow ? '#00d2d3' : '#2ed573';
+                drawVoxelBox(ctx, tx, 0.55, gz, 0.88, 0.65, 0.88, leafCol, shadeColor(leafCol, -16), shadeColor(leafCol, -28), camX, camZ, neonEdge);
+                drawVoxelBox(ctx, tx, 1.2, gz, 0.62, 0.45, 0.62, shadeColor(leafCol, 12), leafCol, shadeColor(leafCol, -18), camX, camZ);
+            }
+
+            // Mystery Power-Up Crate
+            if (lane.crate && !lane.crate.collected) {
+                const bob = Math.sin(now * 5 + gz) * 0.1;
+                drawVoxelBox(
+                    ctx, lane.crate.gx, 0.15 + bob, gz,
+                    0.68, 0.68, 0.68,
+                    '#fbc531', '#e1b12c', '#c2961b',
+                    camX, camZ, '#ffffff'
+                );
+            }
+        }
+
+        if (lane.type === 'water') {
+            // Lilypads
+            for (const lx of lane.lilypads) {
+                drawVoxelBox(ctx, lx, -0.1, gz, 0.82, 0.12, 0.82, '#2ed573', '#26af61', '#1e8e4e', camX, camZ);
+            }
+            // Floating Wooden Logs
+            for (const log of lane.logs) {
+                drawVoxelBox(ctx, log.x, -0.12, gz, log.w, 0.22, 0.78, '#a36629', '#7d4d1d', '#5c3712', camX, camZ);
+            }
+        }
+
+        if (lane.type === 'road') {
+            for (const v of lane.vehicles) {
+                // Vehicle Drop Shadow
+                drawVoxelBox(ctx, v.x, -0.05, gz, v.w * 1.02, 0.02, 0.84, 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.35)', camX, camZ);
+                // Chassis
+                drawVoxelBox(ctx, v.x, 0.08, gz, v.w, v.h * 0.6, 0.78, v.color, shadeColor(v.color, -18), shadeColor(v.color, -32), camX, camZ, theme.neonGlow ? '#00f2fe' : null);
+                // Cabin Roof
+                const cabW = v.type === 'truck' ? v.w * 0.42 : v.w * 0.56;
+                const cabOffset = v.type === 'truck' ? (lane.dir > 0 ? v.w * 0.24 : -v.w * 0.24) : 0;
+                drawVoxelBox(ctx, v.x + cabOffset, 0.08 + v.h * 0.6, gz, cabW, v.h * 0.42, 0.66, '#ffffff', '#dfe6e9', '#b2bec3', camX, camZ);
+
+                // Glowing Headlights in Sunset/Storm/Cyberpunk Night!
+                if (theme.neonGlow) {
+                    const frontX = v.x + (lane.dir > 0 ? v.w * 0.52 : -v.w * 0.52);
+                    drawVoxelBox(ctx, frontX, 0.22, gz, 0.12, 0.14, 0.58, '#fff200', '#fff200', '#fff200', camX, camZ, '#ffffff');
+                }
+            }
+        }
+
+        if (lane.type === 'rail') {
+            // Steel Tracks
+            drawVoxelBox(ctx, 0, 0.01, gz - 0.24, 15, 0.08, 0.1, '#95a5a6', '#7f8c8d', '#636e72', camX, camZ);
+            drawVoxelBox(ctx, 0, 0.01, gz + 0.24, 15, 0.08, 0.1, '#95a5a6', '#7f8c8d', '#636e72', camX, camZ);
+
+            // Warning Signal Post
+            const lightCol = (lane.trainState !== 'idle' && Math.floor(now * 14) % 2 === 0) ? '#ff3838' : '#2f3640';
+            drawVoxelBox(ctx, -4.4, 0, gz + 0.35, 0.16, 1.1, 0.16, '#2f3640', '#1e272e', '#1e272e', camX, camZ);
+            drawVoxelBox(ctx, -4.4, 1.1, gz + 0.35, 0.34, 0.34, 0.28, lightCol, lightCol, lightCol, camX, camZ, lane.trainState !== 'idle' ? '#ff3838' : null);
+
+            // High-Speed Bullet Train
+            if (lane.trainState === 'passing') {
+                drawVoxelBox(ctx, lane.trainX, 0.08, gz, 9.5, 1.15, 0.86, '#ff3838', '#c23616', '#833471', camX, camZ, '#00f2fe');
+                drawVoxelBox(ctx, lane.trainX, 1.23, gz, 9.3, 0.18, 0.78, '#ffffff', '#dcdde1', '#b2bec3', camX, camZ);
+            }
+        }
+
+        // Render Spinning Gold Coins
+        for (const c of lane.coins) {
+            if (!c.collected) {
+                const spinW = 0.16 + Math.abs(Math.sin(now * 4.5 + c.gx)) * 0.32;
+                const hover = 0.22 + Math.sin(now * 5 + c.gx) * 0.08;
+                drawVoxelBox(ctx, c.gx, hover, gz, spinW, 0.44, 0.44, '#fff200', '#fbc531', '#e1b12c', camX, camZ, theme.neonGlow ? '#fff200' : null);
+            }
+        }
+    }
+
+    /**
+     * Renders any Voxel Hero (Chicken, Cyber Duck, Samurai Cat, Astro Pug, Golden Dragon)
+     */
+    function renderHeroVoxel(targetCtx, hero, gx, gy, gz, facing, sx, sy, cX, cZ, shieldActive, dashActive) {
+        // Ground Contact Drop Shadow
+        const shadowScale = Math.max(0.45, 1 - gy * 0.45);
+        drawVoxelBox(targetCtx, gx, 0.01, gz, 0.66 * shadowScale, 0.02, 0.66 * shadowScale, 'rgba(0,0,0,0.34)', 'rgba(0,0,0,0.34)', 'rgba(0,0,0,0.34)', cX, cZ);
+
+        // Super-Dash Neon Aura Trail
+        if (dashActive) {
+            drawVoxelBox(targetCtx, gx, gy + 0.25, gz - 0.5, 0.75, 0.75, 1.3, 'rgba(0, 242, 254, 0.45)', 'rgba(255, 0, 127, 0.45)', 'rgba(0, 242, 254, 0.45)', cX, cZ, '#ffffff');
+        }
+
+        const bw = 0.58 * sx;
+        const bh = 0.78 * sy;
+        const bd = 0.58 * sx;
+
+        // Main Voxel Torso & Head
+        drawVoxelBox(
+            targetCtx, gx, gy + 0.12, gz,
+            bw, bh, bd,
+            hero.bodyColor,
+            shadeColor(hero.bodyColor, -14),
+            shadeColor(hero.bodyColor, -26),
+            cX, cZ,
+            dashActive ? '#00f2fe' : null
+        );
+
+        // Comb / Crest / Helmet Accent on Top
+        drawVoxelBox(
+            targetCtx, gx, gy + 0.12 + bh, gz,
+            bw * 0.42, 0.22 * sy, bd * 0.55,
+            hero.accentColor,
+            shadeColor(hero.accentColor, -15),
+            shadeColor(hero.accentColor, -25),
+            cX, cZ
+        );
+
+        // Beak / Snout oriented toward facing direction
+        let bx = gx, bz = gz;
+        if (facing === 0) bz += bd * 0.58;
+        else if (facing === 1) bx += bw * 0.58;
+        else if (facing === 2) bz -= bd * 0.58;
+        else if (facing === 3) bx -= bw * 0.58;
+
+        drawVoxelBox(
+            targetCtx, bx, gy + 0.12 + bh * 0.55, bz,
+            0.24, 0.2, 0.24,
+            hero.beakColor,
+            shadeColor(hero.beakColor, -15),
+            shadeColor(hero.beakColor, -25),
+            cX, cZ
+        );
+
+        // Shield Helmet Bubble Overlay
+        if (shieldActive) {
+            drawVoxelBox(
+                targetCtx, gx, gy + 0.08, gz,
+                0.86, 1.05, 0.86,
+                'rgba(0, 168, 255, 0.24)',
+                'rgba(0, 168, 255, 0.30)',
+                'rgba(0, 168, 255, 0.36)',
+                cX, cZ,
+                '#00f2fe'
+            );
+        }
+    }
+
+    /* ========================================================================
+       SECTION 10: UI BINDINGS, CHARACTER CAROUSEL & GACHA PRIZE MACHINE
+       ======================================================================== */
+    const hudScore = document.getElementById('hud-score');
+    const hudBest = document.getElementById('hud-best');
+    const hudCoins = document.getElementById('hud-coins');
+    const hudWeather = document.getElementById('hud-weather-badge');
+    const comboLabel = document.getElementById('combo-label');
+    const dashBarFill = document.getElementById('dash-bar-fill');
+    const dashTriggerBtn = document.getElementById('dash-trigger-btn');
+    const activePowerupsDiv = document.getElementById('active-powerups');
+
+    function updateHUD() {
+        hudScore.textContent = score;
+        hudBest.textContent = `TOP ${saveData.bestScore}`;
+        hudCoins.textContent = saveData.coins;
+        hudWeather.textContent = WEATHER_THEMES[currentThemeIdx].name;
+
+        comboLabel.textContent = `x${Math.max(1, comboCount)} FEVER`;
+        dashBarFill.style.width = `${dashCharge}%`;
+
+        if (dashCharge >= 100) {
+            dashBarFill.classList.add('ready');
+            dashTriggerBtn.classList.add('ready');
+            dashTriggerBtn.textContent = 'BLAST DASH!';
+        } else {
+            dashBarFill.classList.remove('ready');
+            dashTriggerBtn.classList.remove('ready');
+            dashTriggerBtn.textContent = `DASH ${Math.floor(dashCharge)}%`;
+        }
+
+        // Active power-up badges
+        let badgesHTML = '';
+        if (hasShield) badgesHTML += `<div class="powerup-badge" style="border-color:#00a8ff; color:#00a8ff;">🛡 SHIELD READY</div>`;
+        if (magnetTimer > 0) badgesHTML += `<div class="powerup-badge" style="border-color:#ff9ff3; color:#ff9ff3;">🧲 MAGNET ${magnetTimer.toFixed(1)}s</div>`;
+        if (slowMoTimer > 0) badgesHTML += `<div class="powerup-badge" style="border-color:#7bed9f; color:#7bed9f;">⏳ SLOW-MO ${slowMoTimer.toFixed(1)}s</div>`;
+        activePowerupsDiv.innerHTML = badgesHTML;
+    }
+
+    const screenStart = document.getElementById('screen-start');
+    const screenChars = document.getElementById('screen-chars');
+    const screenGacha = document.getElementById('screen-gacha');
+    const screenPause = document.getElementById('screen-pause');
+    const screenGameOver = document.getElementById('screen-gameover');
+
+    function hideAllModals() {
+        screenStart.classList.add('hidden');
+        screenChars.classList.add('hidden');
+        screenGacha.classList.add('hidden');
+        screenPause.classList.add('hidden');
+        screenGameOver.classList.add('hidden');
+    }
+
+    function showGameOverModal() {
+        hideAllModals();
+        document.getElementById('gameover-reason').textContent = player.deathType || 'GAME OVER!';
+        document.getElementById('go-score').textContent = score;
+        document.getElementById('go-best').textContent = saveData.bestScore;
+        document.getElementById('go-coins').textContent = `+${runCoins}`;
+        document.getElementById('go-combo').textContent = `x${maxComboRun}`;
+        screenGameOver.classList.remove('hidden');
+    }
+
+    // Character Carousel Renderer
+    let carouselIdx = CHARACTERS.findIndex(c => c.id === saveData.selected);
+    if (carouselIdx < 0) carouselIdx = 0;
+
+    const previewCanvas = document.getElementById('charPreviewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+
+    function renderCharacterCarousel() {
+        const hero = CHARACTERS[carouselIdx];
+        const isUnlocked = saveData.unlocked.includes(hero.id);
+
+        document.getElementById('char-name').textContent = hero.name;
+        document.getElementById('char-perk').textContent = hero.perk;
+        const statusEl = document.getElementById('char-status');
+        const confirmBtn = document.getElementById('char-select-confirm');
+
+        if (isUnlocked) {
+            statusEl.textContent = saveData.selected === hero.id ? '★ EQUIPPED' : 'UNLOCKED';
+            statusEl.style.color = '#7bed9f';
+            confirmBtn.textContent = 'EQUIP & PLAY';
+            confirmBtn.disabled = false;
+            confirmBtn.style.opacity = '1';
+        } else {
+            statusEl.textContent = '🔒 WIN IN PRIZE MACHINE';
+            statusEl.style.color = '#ff6b6b';
+            confirmBtn.textContent = 'LOCKED';
+            confirmBtn.disabled = true;
+            confirmBtn.style.opacity = '0.5';
+        }
+
+        // Draw live 3D voxel preview inside modal
+        previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+        previewCtx.save();
+        // Temporarily override viewport center for preview canvas
+        const origW = viewportW, origH = viewportH;
+        viewportW = previewCanvas.width;
+        viewportH = previewCanvas.height * 1.15;
+        renderHeroVoxel(previewCtx, hero, 0, 0.1, 0, 0, 1.35, 1.35, 0, 0, hero.startShield, false);
+        viewportW = origW;
+        viewportH = origH;
+        previewCtx.restore();
+    }
+
+    // Button Event Listeners
+    document.getElementById('btn-play-main').addEventListener('click', () => { sfx.init(); resetRun(true); });
+    document.getElementById('start-tap-zone').addEventListener('click', () => { sfx.init(); resetRun(true); });
+    document.getElementById('btn-retry').addEventListener('click', () => resetRun(true));
+
+    document.getElementById('btn-open-chars').addEventListener('click', () => {
+        hideAllModals();
+        renderCharacterCarousel();
+        screenChars.classList.remove('hidden');
+    });
+    document.getElementById('btn-pause-chars').addEventListener('click', () => {
+        hideAllModals();
+        renderCharacterCarousel();
+        screenChars.classList.remove('hidden');
+    });
+    document.getElementById('btn-go-chars').addEventListener('click', () => {
+        hideAllModals();
+        renderCharacterCarousel();
+        screenChars.classList.remove('hidden');
+    });
+
+    document.getElementById('char-prev').addEventListener('click', () => {
+        carouselIdx = (carouselIdx - 1 + CHARACTERS.length) % CHARACTERS.length;
+        sfx.playHop(1);
+        renderCharacterCarousel();
+    });
+    document.getElementById('char-next').addEventListener('click', () => {
+        carouselIdx = (carouselIdx + 1) % CHARACTERS.length;
+        sfx.playHop(1);
+        renderCharacterCarousel();
+    });
+    document.getElementById('char-select-confirm').addEventListener('click', () => {
+        const hero = CHARACTERS[carouselIdx];
+        if (saveData.unlocked.includes(hero.id)) {
+            saveData.selected = hero.id;
+            persistSave();
+            resetRun(true);
+        }
+    });
+    document.getElementById('char-close').addEventListener('click', () => {
+        hideAllModals();
+        if (gameState === STATE.PAUSED) screenPause.classList.remove('hidden');
+        else if (gameState === STATE.GAMEOVER) screenGameOver.classList.remove('hidden');
+        else screenStart.classList.remove('hidden');
+    });
+
+    // Prize Machine Listeners
+    function openPrizeMachine() {
+        hideAllModals();
+        document.getElementById('gacha-result-text').textContent = 'INSERT 100 COINS TO SPIN!';
+        screenGacha.classList.remove('hidden');
+    }
+    document.getElementById('btn-open-gacha').addEventListener('click', openPrizeMachine);
+    document.getElementById('btn-go-gacha').addEventListener('click', openPrizeMachine);
+    document.getElementById('gacha-close').addEventListener('click', () => {
+        hideAllModals();
+        if (gameState === STATE.GAMEOVER) screenGameOver.classList.remove('hidden');
+        else screenStart.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-spin-gacha').addEventListener('click', () => {
+        const resEl = document.getElementById('gacha-result-text');
+        const machineEl = document.getElementById('gacha-machine-box');
+
+        if (saveData.coins < 100) {
+            resEl.textContent = 'NEED 100 COINS! HOP TO COLLECT MORE!';
+            resEl.style.color = '#ff6b6b';
+            return;
+        }
+
+        saveData.coins -= 100;
+        persistSave();
+        updateHUD();
+        sfx.playGachaSpin();
+
+        machineEl.classList.remove('gacha-shake');
+        void machineEl.offsetWidth;
+        machineEl.classList.add('gacha-shake');
+
+        const locked = CHARACTERS.filter(c => !saveData.unlocked.includes(c.id));
+        if (locked.length > 0) {
+            const won = locked[Math.floor(Math.random() * locked.length)];
+            saveData.unlocked.push(won.id);
+            saveData.selected = won.id;
+            persistSave();
+            resEl.textContent = `🎉 NEW HERO: ${won.name}!`;
+            resEl.style.color = '#7bed9f';
+            sfx.playPowerup();
+        } else {
+            // All unlocked: award jackpot coins!
+            saveData.coins += 150;
+            persistSave();
+            updateHUD();
+            resEl.textContent = 'ALL HEROES OWNED! +150 COIN JACKPOT!';
+            resEl.style.color = '#fbc531';
+            sfx.playCoin();
+        }
+    });
+
+    // Pause, Mute & 8K Quality Toggle
+    document.getElementById('btn-pause').addEventListener('click', () => {
+        if (gameState === STATE.PLAYING) {
+            gameState = STATE.PAUSED;
+            screenPause.classList.remove('hidden');
+        } else if (gameState === STATE.PAUSED) {
+            gameState = STATE.PLAYING;
+            screenPause.classList.add('hidden');
+        }
+    });
+    document.getElementById('btn-resume').addEventListener('click', () => {
+        gameState = STATE.PLAYING;
+        screenPause.classList.add('hidden');
+    });
+    document.getElementById('btn-quit-home').addEventListener('click', () => {
+        gameState = STATE.START;
+        hideAllModals();
+        screenStart.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+        sfx.muted = !sfx.muted;
+        e.target.textContent = sfx.muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btn-quality').addEventListener('click', (e) => {
+        qualityIndex = (qualityIndex + 1) % QUALITY_MODES.length;
+        e.target.textContent = QUALITY_MODES[qualityIndex].label;
+        resizeCanvas();
+    });
+
+    dashTriggerBtn.addEventListener('click', () => triggerSuperDash());
+
+    /* ========================================================================
+       SECTION 11: KEYBOARD & MOBILE SWIPE / TAP CONTROLS
+       ======================================================================== */
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+            e.preventDefault();
+        }
+
+        if (gameState === STATE.START && (e.code === 'Space' || e.code === 'Enter')) {
+            sfx.init();
+            resetRun(true);
+            return;
+        }
+
+        if (gameState === STATE.GAMEOVER && (e.code === 'Space' || e.code === 'Enter')) {
+            resetRun(true);
+            return;
+        }
+
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+            if (gameState === STATE.PLAYING) {
+                gameState = STATE.PAUSED;
+                screenPause.classList.remove('hidden');
+            } else if (gameState === STATE.PAUSED) {
+                gameState = STATE.PLAYING;
+                screenPause.classList.add('hidden');
+            }
+            return;
+        }
+
+        if (gameState !== STATE.PLAYING) return;
+
+        switch (e.code) {
+            case 'ArrowUp':
+            case 'KeyW':
+                attemptHop(0, 1);
+                break;
+            case 'ArrowDown':
+            case 'KeyS':
+                attemptHop(0, -1);
+                break;
+            case 'ArrowLeft':
+            case 'KeyA':
+                attemptHop(-1, 0);
+                break;
+            case 'ArrowRight':
+            case 'KeyD':
+                attemptHop(1, 0);
+                break;
+            case 'Space':
+            case 'ShiftLeft':
+                triggerSuperDash();
+                break;
+        }
+    });
+
+    // Touch & Mouse Swipe / Tap on Canvas (Classic Crossy Road Tap = Forward, Swipe = Strafe)
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let pointerDownTime = 0;
+    let lastTapTime = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+        sfx.init();
+        pointerStartX = e.clientX;
+        pointerStartY = e.clientY;
+        pointerDownTime = performance.now();
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+        if (gameState !== STATE.PLAYING) return;
+        const dx = e.clientX - pointerStartX;
+        const dy = e.clientY - pointerStartY;
+        const dist = Math.hypot(dx, dy);
+        const now = performance.now();
+
+        if (dist < 22) {
+            // Double-tap triggers Super-Dash when charged!
+            if (now - lastTapTime < 260 && dashCharge >= 100) {
+                triggerSuperDash();
+            } else {
+                attemptHop(0, 1);
+            }
+            lastTapTime = now;
+        } else {
+            if (Math.abs(dx) > Math.abs(dy)) {
+                attemptHop(dx > 0 ? 1 : -1, 0);
+            } else {
+                attemptHop(0, dy < 0 ? 1 : -1);
+            }
+        }
+    });
+
+    /* ========================================================================
+       SECTION 12: UNLOCKED 144Hz+ DELTA-TIME MAIN GAME LOOP
+       ======================================================================== */
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+        const dt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+
+        updateSimulation(dt);
+        renderScene();
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    // Boot initial live world diorama & start loop
+    ensureWorldWindow(0);
+    updateHUD();
     requestAnimationFrame(gameLoop);
-  }
-
-  // Boot initial attract-mode chase & start main loop
-  updateStartScreenUI();
-  resetPlayerForRun(true);
-  requestAnimationFrame(gameLoop);
 })();
 </script>
 </body>
